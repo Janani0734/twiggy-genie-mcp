@@ -30,7 +30,7 @@ except ImportError:
     from mcp.client.streamable_http import streamablehttp_client as _streamable_client
     _USE_HTTPX = False
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
 
 SYSTEM_PROMPT = """You are Twiggy Genie, an AI food ordering assistant.
 

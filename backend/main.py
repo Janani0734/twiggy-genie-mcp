@@ -52,7 +52,8 @@ async def lifespan(app: FastAPI):
     with Session(engine) as session:
         seed_database(session)
     task = asyncio.create_task(order_lifecycle_worker())
-    yield
+    async with mcp.session_manager.run():
+        yield
     task.cancel()
 
 

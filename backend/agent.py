@@ -137,5 +137,7 @@ async def run_genie_turn(
                 async with ClientSession(read_stream, write_stream) as mcp_session:
                     async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
                         yield chunk
-    except Exception as exc:
-        yield f"data: {json.dumps({'type': 'text', 'content': f'⚠️ Error: {exc}'})}\n\n"
+        except Exception as exc:
+        sub_msgs = getattr(exc, "exceptions", None)
+        detail = "; ".join(f"{type(e).__name__}: {e}" for e in sub_msgs) if sub_msgs else f"{type(exc).__name__}: {exc}"
+        yield f"data: {json.dumps({'type': 'text', 'content': f'⚠️ Error: {detail}'})}\n\n"

@@ -124,15 +124,18 @@ async def run_genie_turn(
         contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])]))
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=context_header + "\nUser: " + user_message)]))
 
-    headers = {"Authorization": f"Bearer {bearer_token}"}
-    if _USE_HTTPX:
-        async with httpx.AsyncClient(headers=headers, timeout=60.0) as http_client:
-            async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
+    try:
+        headers = {"Authorization": f"Bearer {bearer_token}"}
+        if _USE_HTTPX:
+            async with httpx.AsyncClient(headers=headers, timeout=60.0) as http_client:
+                async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
+                    async with ClientSession(read_stream, write_stream) as mcp_session:
+                        async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
+                            yield chunk
+        else:
+            async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
                 async with ClientSession(read_stream, write_stream) as mcp_session:
                     async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
                         yield chunk
-    else:
-        async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
-            async with ClientSession(read_stream, write_stream) as mcp_session:
-                async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
-                    yield chunk
+    except Exception as exc:
+        yield f"data: {json.dumps({'type': 'text', 'content': f'⚠️ Error: {exc}'})}\n\n"

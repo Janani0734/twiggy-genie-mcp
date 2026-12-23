@@ -254,8 +254,8 @@ async def stream_orders(token: str = ""):
 async def chat_stream(payload: ChatRequest, request: Request, authorization: str = Header(default="")):
     user = _auth_user(authorization)
     clean_token = authorization.replace("Bearer ", "").strip()
-    base_url = str(request.base_url).rstrip("/")
-    mcp_url = f"{base_url}/mcp"
+    port = os.getenv("PORT", "7860")
+    mcp_url = f"http://127.0.0.1:{port}/mcp"
 
     with Session(engine) as session:
         past_orders = session.exec(

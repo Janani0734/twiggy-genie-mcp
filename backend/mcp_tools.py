@@ -154,9 +154,10 @@ def plan_meal(
     min_spice: Optional[int] = None,
     max_spice: Optional[int] = None,
     cuisine: Optional[str] = None,
+    jain_only: bool = False,
     num_items: int = 1,
 ) -> list[dict]:
-    """Find top-rated diet-safe and allergen-free meal options matching budget, ETA, spice, and cuisine constraints."""
+    """Single-step constraint solver: finds top diet-safe, allergen-free dishes across open restaurants matching budget, ETA, spice, and cuisine."""
     user = _extract_mcp_user()
     budget_cap = max_budget if max_budget is not None else user.budget
     with Session(_engine) as session:
@@ -172,6 +173,8 @@ def plan_meal(
         for d in dishes:
             rest = restaurants.get(d.restaurant_id)
             if not rest:
+                continue
+            if jain_only and not d.jain_friendly:
                 continue
             ok_diet, _ = check_diet_allowed(user.diet, d)
             ok_allergy, _ = check_allergens_allowed(user.allergens, d)

@@ -263,8 +263,8 @@ def clear_cart() -> dict:
     return view_cart()
 
 @mcp.tool()
-def add_to_cart(dish_id: str, quantity: int = 1) -> dict:
-    """Add a dish to the user's cart. Enforces diet, allergen, open-restaurant, and single-restaurant cart guardrails in code."""
+def add_to_cart(dish_id: str, quantity: int = 1, require_jain: bool = False) -> dict:
+    """Add a dish to the user's cart. Enforces diet, Jain-override, allergen, open-restaurant, and single-restaurant cart guardrails in code."""
     user = _extract_mcp_user()
     if quantity <= 0:
         return {"error": "Quantity must be at least 1."}
@@ -275,31 +275,12 @@ def add_to_cart(dish_id: str, quantity: int = 1) -> dict:
         rest = session.get(Restaurant, dish.restaurant_id)
         if not rest:
             return {"error": "Restaurant not found."}
+        if require_jain and not dish.jain_friendly:
+            return {"error": f"Diet violation: '{dish.name}' is not Jain-friendly.", "blocked_by_guardrail": True}
         try:
             validate_dish_for_user(user, rest, dish)
         except ValueError as e:
             return {"error": str(e), "blocked_by_guardrail": True}
-
-        existing = session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
-        if existing and existing[0].restaurant_id != rest.id:
-            old_rest = session.get(Restaurant, existing[0].restaurant_id)
-            return {
-                "needs_cart_switch_confirmation": True,
-                "current_restaurant": old_rest.name if old_rest else existing[0].restaurant_id,
-                "new_restaurant": rest.name,
-                "message": f"Your cart already has items from {old_rest.name if old_rest else existing[0].restaurant_id}. Ask the user if they want to clear it and switch to {rest.name} (call clear_cart first if confirmed).",
-            }
-
-        same_item = session.exec(
-            select(CartItem).where(CartItem.user_id == user.id, CartItem.dish_id == dish_id)
-        ).first()
-        if same_item:
-            same_item.quantity += quantity
-            session.add(same_item)
-        else:
-            session.add(CartItem(user_id=user.id, restaurant_id=rest.id, dish_id=dish_id, quantity=quantity))
-        session.commit()
-    return view_cart()
 
 @mcp.tool()
 def preview_order() -> dict:

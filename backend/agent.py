@@ -40,7 +40,8 @@ STRICT OPERATIONAL RULES:
    - If the user asks for suggestions or options (e.g., "What do you suggest for right now?", "Show me Jain dinner options"), call `plan_meal` ONLY and show 2-3 options with price (incl. delivery fee), spice level, and ETA. Do NOT call `add_to_cart` or `preview_order` until the user chooses one.
    - Only call `add_to_cart` -> `preview_order` when the user explicitly asks to order or add a dish.
    - If `plan_meal` returns empty [], call `plan_meal` ONCE more without `meal_type` or `max_eta_minutes` instead of calling `search_restaurants` repeatedly.
-3. SPICY & MEAL-TYPE RULES:
+3. SPICY, JAIN & MEAL-TYPE RULES:
+   - Whenever the user asks for Jain food in their message (even on a Veg profile), ALWAYS pass `jain_only=True` to `plan_meal` AND `require_jain=True` to `add_to_cart`.
    - When the user asks for "spicy", pass `spicy_only=True` (`min_spice >= 3`) to `plan_meal` and mention "(Spice level >= 3/5)" in your reply.
    - When the user asks for dinner or lunch, pass `meal_type="dinner"` or `meal_type="lunch"`.
 4. SINGLE-RESTAURANT CART GUARD:
@@ -79,7 +80,14 @@ async def _run_agent_loop(
         temperature=0.2,
     )
 
+    preview_succeeded = False
+
     for _step in range(6):
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            tools=None if preview_succeeded else gemini_tools,
+            temperature=0.2,
+        )
         response = None
         last_err = None
         for model_name in GEMINI_MODELS:
@@ -114,6 +122,9 @@ async def _run_agent_loop(
             res = await mcp_session.call_tool(fc.name, arguments=args)
             raw_out = res.content[0].text if res.content else "{}"
             yield f"data: {json.dumps({'type': 'tool_result', 'name': fc.name, 'result': raw_out})}\n\n"
+
+            if fc.name == "preview_order" and "confirmation_id" in raw_out:
+                preview_succeeded = True
 
             fn_response_parts.append(
                 types.Part.from_function_response(

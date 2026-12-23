@@ -39,6 +39,7 @@ STRICT OPERATIONAL RULES:
 2. READ-ONLY SUGGESTIONS VS ORDERING:
    - If the user asks for suggestions or options (e.g., "What do you suggest for right now?", "Show me Jain dinner options"), call `plan_meal` ONLY and show 2-3 options with price (incl. delivery fee), spice level, and ETA. Do NOT call `add_to_cart` or `preview_order` until the user chooses one.
    - Only call `add_to_cart` -> `preview_order` when the user explicitly asks to order or add a dish.
+   - If `plan_meal` returns empty [], call `plan_meal` ONCE more without `meal_type` or `max_eta_minutes` instead of calling `search_restaurants` repeatedly.
 3. SPICY & MEAL-TYPE RULES:
    - When the user asks for "spicy", pass `spicy_only=True` (`min_spice >= 3`) to `plan_meal` and mention "(Spice level >= 3/5)" in your reply.
    - When the user asks for dinner or lunch, pass `meal_type="dinner"` or `meal_type="lunch"`.
@@ -78,7 +79,7 @@ async def _run_agent_loop(
         temperature=0.2,
     )
 
-    for _step in range(8):
+    for _step in range(4):
         response = None
         last_err = None
         for model_name in GEMINI_MODELS:

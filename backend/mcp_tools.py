@@ -382,48 +382,50 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
             preview.confirmation_id,
             user.id,
             preview.restaurant_id,
-preview.cart_hash,
-preview.total_amount,
-exp_aware.isoformat(),
-):
-return {"error": "Cryptographic mandate signature verification failed."}
-if preview.used:
-return {"error": "confirmation_id has already been used."}
-if datetime.now(timezone.utc) > exp_aware:
-return {"error": "confirmation_id has expired. Call preview_order again."}
-if preview.cart_hash != compute_cart_hash(cart["items"], user.address):
-return {"error": "Cart or address changed after preview_order. Call preview_order again."}
-if preview.requires_high_value_ack and not high_value_confirmed:
-return {
-"error": "Order exceeds ₹2,000. User must explicitly confirm high-value order (pass high_value_confirmed=True)."
-}
-rest = session.get(Restaurant, preview.restaurant_id)
-if not rest or not rest.is_open:
-return {"error": "Restaurant is closed."}
-order_id = f"ORD-{uuid.uuid4().hex[:8].upper()}"
-order = Order(
-id=order_id,
-user_id=user.id,
-restaurant_id=rest.id,
-items_snapshot=cart["items"],
-total_amount=preview.total_amount,
-delivery_address=user.address,
-eta_minutes=preview.eta_minutes,
-status="PLACED",
-)
-preview.used = True
-session.add(order)
-session.add(preview)
-for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
-session.delete(ci)
-session.commit()
-return {
-"order_id": order_id,
-"status": "PLACED",
-"total_amount": order.total_amount,
-"eta_minutes": order.eta_minutes,
-"delivery_address": order.delivery_address,
-}
+            preview.cart_hash,
+            preview.total_amount,
+            exp_aware.isoformat(),
+        ):
+            return {"error": "Cryptographic mandate signature verification failed."}
+        if preview.used:
+            return {"error": "confirmation_id has already been used."}
+        if datetime.now(timezone.utc) > exp_aware:
+            return {"error": "confirmation_id has expired. Call preview_order again."}
+        if preview.cart_hash != compute_cart_hash(cart["items"], user.address):
+            return {"error": "Cart or address changed after preview_order. Call preview_order again."}
+        if preview.requires_high_value_ack and not high_value_confirmed:
+            return {
+                "error": "Order exceeds ₹2,000. User must explicitly confirm high-value order (pass high_value_confirmed=True)."
+            }
+
+        rest = session.get(Restaurant, preview.restaurant_id)
+        if not rest or not rest.is_open:
+            return {"error": "Restaurant is closed."}
+
+        order_id = f"ORD-{uuid.uuid4().hex[:8].upper()}"
+        order = Order(
+            id=order_id,
+            user_id=user.id,
+            restaurant_id=rest.id,
+            items_snapshot=cart["items"],
+            total_amount=preview.total_amount,
+            delivery_address=user.address,
+            eta_minutes=preview.eta_minutes,
+            status="PLACED",
+        )
+        preview.used = True
+        session.add(order)
+        session.add(preview)
+        for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
+            session.delete(ci)
+        session.commit()
+        return {
+            "order_id": order_id,
+            "status": "PLACED",
+            "total_amount": order.total_amount,
+            "eta_minutes": order.eta_minutes,
+            "delivery_address": order.delivery_address,
+        }
 
 @mcp.tool()
 def track_order(order_id: str) -> dict:

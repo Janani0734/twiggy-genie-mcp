@@ -216,10 +216,16 @@
           c.scrollTop = c.scrollHeight;
         }
       }
-      if (prev) {
-        const card = document.createElement("div"); card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3 text-xs space-y-2";
-        card.innerHTML = "<div class='font-semibold text-emerald-300'>🔐 Mandate Ready (" + prev.confirmation_id + ") · ₹" + prev.total_amount + "</div>" +
-          "<button type='button' onclick=\"quickSend('Yes, confirm order " + prev.confirmation_id + "')\" class='bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg'>✓ Confirm & Place Order</button>";
+        if (prev) {
+        const card = document.createElement("div");
+        card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2.5";
+        card.innerHTML =
+          "<div class='font-semibold text-emerald-300'>🔐 Signed Order Mandate (" + prev.confirmation_id + ") · Diet: " + (prev.effective_diet || profile.diet).toUpperCase() + "</div>" +
+          "<div class='text-slate-300'>" + prev.restaurant_name + " · Subtotal ₹" + prev.subtotal + " + Fee ₹" + prev.delivery_fee + " = <b>Total ₹" + prev.total_amount + "</b> · ETA ~" + prev.eta_minutes + "m</div>" +
+          "<div class='flex gap-2'>" +
+            "<button type='button' onclick=\"quickSend('Yes, confirm order " + prev.confirmation_id + "')\" class='bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg'>✓ Yes, Place Order</button>" +
+            "<button type='button' onclick=\"quickSend('No, do not place the order yet')\" class='bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-1.5 rounded-lg border border-slate-700'>✕ No</button>" +
+          "</div>";
         wrap.appendChild(card);
       }
       chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply }); refreshCart();

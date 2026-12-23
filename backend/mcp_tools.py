@@ -147,6 +147,12 @@ def get_menu(
             "dishes": menu_items,
         }
 
+DELIVERY_FEE_FLAT = 25
+SNACK_KEYWORDS = ("vada", "dabeli", "samosa", "pakora", "chaat", "idli", "poha", "upma", "sandwich", "cake", "ice cream", "tea", "coffee", "juice")
+
+def _calc_delivery_fee(subtotal: int) -> int:
+    return 0 if subtotal >= 500 else DELIVERY_FEE_FLAT
+
 @mcp.tool()
 def plan_meal(
     max_budget: Optional[int] = None,
@@ -155,12 +161,16 @@ def plan_meal(
     max_spice: Optional[int] = None,
     cuisine: Optional[str] = None,
     jain_only: bool = False,
+    meal_type: Optional[str] = None,
     num_items: int = 1,
 ) -> list[dict]:
-    """Single-step constraint solver: finds top diet-safe, allergen-free dishes across open restaurants matching budget, ETA, spice, and cuisine."""
+    """Single-step constraint solver: finds top diet-safe, allergen-free dishes matching total budget (incl. delivery fee), ETA, spice, and meal type."""
     user = _extract_mcp_user()
     budget_cap = max_budget if max_budget is not None else user.budget
     with Session(_engine) as session:
+        in_cart_ids = {
+            ci.dish_id for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
+        }
         restaurants = {
             r.id: r
             for r in session.exec(select(Restaurant)).all()
@@ -171,6 +181,8 @@ def plan_meal(
         dishes = session.exec(select(Dish)).all()
         candidates = []
         for d in dishes:
+            if d.id in in_cart_ids:
+                continue
             rest = restaurants.get(d.restaurant_id)
             if not rest:
                 continue
@@ -188,8 +200,13 @@ def plan_meal(
                 continue
             if max_spice is not None and d.spice_level > max_spice:
                 continue
-            if d.price * num_items > budget_cap:
+            subtotal = d.price * num_items
+            fee = _calc_delivery_fee(subtotal)
+            grand_total = subtotal + fee
+            if grand_total > budget_cap:
                 continue
+            is_snack = any(kw in d.name.lower() for kw in SNACK_KEYWORDS)
+            meal_penalty = 1 if (meal_type in ("dinner", "lunch") and is_snack) else 0
             candidates.append({
                 "dish_id": d.id,
                 "dish_name": d.name,
@@ -197,16 +214,22 @@ def plan_meal(
                 "restaurant_name": rest.name,
                 "cuisine": rest.cuisine,
                 "unit_price": d.price,
-                "bundle_total": d.price * num_items,
+                "subtotal": subtotal,
+                "delivery_fee": fee,
+                "total_with_fee": grand_total,
                 "quantity": num_items,
                 "spice_level": d.spice_level,
                 "veg_type": d.veg_type,
                 "jain_friendly": d.jain_friendly,
                 "total_eta_minutes": total_eta,
                 "rating": d.rating,
+                "_meal_penalty": meal_penalty,
             })
-        candidates.sort(key=lambda x: (-x["rating"], x["total_eta_minutes"], x["bundle_total"]))
+        candidates.sort(key=lambda x: (x["_meal_penalty"], -x["rating"], x["total_eta_minutes"], x["total_with_fee"]))
+        for c in candidates:
+            c.pop("_meal_penalty", None)
         return candidates[:8]
+
 
 @mcp.tool()
 def add_to_cart(
@@ -277,17 +300,15 @@ def remove_from_cart(dish_id: str) -> dict:
 
 @mcp.tool()
 def view_cart() -> dict:
-    """View the current user's cart items, subtotal, and estimated delivery ETA."""
+    """View the current user's cart items, subtotal, delivery fee, total, and estimated delivery ETA."""
     user = _extract_mcp_user()
     with Session(_engine) as session:
         items = session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
         if not items:
-            return {"items": [], "subtotal": 0, "eta_minutes": 0, "delivery_address": user.address}
+            return {"items": [], "subtotal": 0, "delivery_fee": 0, "total_amount": 0, "eta_minutes": 0, "delivery_address": user.address}
         rest = session.get(Restaurant, items[0].restaurant_id)
         travel = haversine_travel_minutes(user.lat, user.lng, rest.lat, rest.lng)
-        detailed = []
-        subtotal = 0
-        max_prep = 0
+        detailed, subtotal, max_prep = [], 0, 0
         for ci in items:
             d = session.get(Dish, ci.dish_id)
             line_total = d.price * ci.quantity
@@ -301,16 +322,23 @@ def view_cart() -> dict:
                 "line_total": line_total,
                 "veg_type": d.veg_type,
                 "jain_friendly": d.jain_friendly,
+                "spice_level": d.spice_level,
                 "allergens": d.allergens,
             })
+        fee = _calc_delivery_fee(subtotal)
+        total_amount = subtotal + fee
         return {
             "restaurant_id": rest.id,
             "restaurant_name": rest.name,
             "items": detailed,
             "subtotal": subtotal,
+            "delivery_fee": fee,
+            "total_amount": total_amount,
+            "user_budget": user.budget,
+            "within_user_budget": total_amount <= user.budget,
             "eta_minutes": max_prep + travel,
             "delivery_address": user.address,
-            "requires_high_value_confirmation": subtotal > 2000,
+            "requires_high_value_confirmation": total_amount > 2000,
         }
 
 

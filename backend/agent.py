@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import asyncio
 import time
 from datetime import datetime
@@ -8,6 +9,19 @@ import httpx
 from google import genai
 from google.genai import types
 from mcp import ClientSession
+from zoneinfo import ZoneInfo
+
+HINGLISH_MARKERS = {
+    "kuch", "dikhao", "kar", "do", "haan", "nahi", "kya", "mujhe", "chahiye",
+    "mein", "se", "hai", "bhi", "ek", "khana", "batao", "order", "karo", "karna",
+    "kaunsa", "ache", "accha", "teekha", "jaldi", "paise", "rupaye", "aur", "ya",
+}
+
+def detect_response_language(text: str) -> str:
+    tokens = set(re.findall(r"[a-zA-Z]+", text.lower()))
+    if tokens & HINGLISH_MARKERS:
+        return "HINGLISH (User wrote in Hinglish; reply naturally in Hinglish)"
+    return "ENGLISH ONLY (User wrote in English; reply strictly in English, zero Hindi/Hinglish words)"
 
 try:
     from mcp.client.streamable_http import streamable_http_client as _streamable_client

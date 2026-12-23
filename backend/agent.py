@@ -1,5 +1,6 @@
 import os
 import json
+import asyncio
 import time
 from datetime import datetime
 from typing import AsyncGenerator
@@ -15,7 +16,7 @@ except ImportError:
     from mcp.client.streamable_http import streamablehttp_client as _streamable_client
     _USE_HTTPX = False
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]
 
 SYSTEM_PROMPT = """You are Twiggy Genie, an AI food ordering assistant for India's top food delivery app.
 You understand English and Hinglish naturally (e.g., "kuch spicy dikhao under 300", "do kar do", "haan order kar do").
@@ -61,11 +62,22 @@ async def _run_agent_loop(
     )
 
     for _step in range(8):
-        response = await client.aio.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=contents,
-            config=config,
-        )
+        response = None
+        last_err = None
+        for model_name in GEMINI_MODELS:
+            try:
+                response = await client.aio.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+                break
+            except Exception as e:
+                last_err = e
+                await asyncio.sleep(0.5)
+        if response is None:
+            raise last_err
+
         candidate = response.candidates[0]
         contents.append(candidate.content)
 

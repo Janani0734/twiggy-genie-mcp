@@ -8,7 +8,6 @@
   <style>.is-hidden { display: none !important; }</style>
 </head>
 <body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
-  <!-- Top Bar -->
   <header class="bg-slate-900 border-b border-slate-800 px-5 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <span class="bg-orange-500 text-white font-bold px-2.5 py-1 rounded-lg text-sm">TWIGGY</span>
@@ -16,12 +15,11 @@
     </div>
     <div id="user-badge" class="is-hidden flex items-center gap-3 text-sm">
       <span id="profile-summary" class="text-slate-300 bg-slate-800 px-3 py-1 rounded-full"></span>
-      <button onclick="openProfileModal()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg border border-slate-700">Edit Profile</button>
-      <button onclick="logout()" class="text-rose-400 hover:text-rose-300 text-xs">Logout</button>
+      <button type="button" onclick="openProfileModal()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg border border-slate-700">Edit Profile</button>
+      <button type="button" onclick="logout()" class="text-rose-400 hover:text-rose-300 text-xs">Logout</button>
     </div>
   </header>
 
-  <!-- Auth Screen -->
   <main id="auth-screen" class="flex-1 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-xl">
       <h2 class="text-xl font-bold mb-1">Welcome to Twiggy Genie</h2>
@@ -30,9 +28,9 @@
         <button id="tab-signup" type="button" onclick="setAuthMode('signup')" class="flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm">Sign Up</button>
         <button id="tab-login" type="button" onclick="setAuthMode('login')" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm">Log In</button>
       </div>
-      <form onsubmit="handleAuth(event)" class="space-y-3 text-sm">
-        <input id="auth-email" type="email" required placeholder="Email (e.g. janani@twiggy.in)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
-        <input id="auth-password" type="password" required placeholder="Password" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
+      <div class="space-y-3 text-sm">
+        <input id="auth-email" type="email" placeholder="Email (e.g. janani@gmail.com)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
+        <input id="auth-password" type="password" placeholder="Password" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
         <div id="signup-fields" class="space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <select id="auth-city" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
@@ -50,14 +48,12 @@
             <input id="auth-budget" type="number" value="500" placeholder="Budget (₹)" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
           </div>
         </div>
-        <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-lg mt-2">Continue to Genie →</button>
-      </form>
+        <button type="button" onclick="submitAuth()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-lg mt-2">Continue to Genie →</button>
+      </div>
     </div>
   </main>
 
-  <!-- App Workspace -->
   <div id="app-screen" class="is-hidden flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-    <!-- Left: Chat + Readable Tool Call Trace (7 cols) -->
     <section class="lg:col-span-7 flex flex-col border-r border-slate-800 h-full overflow-hidden">
       <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-slate-300">
@@ -69,14 +65,13 @@
           </div>
         </div>
       </div>
-      <form onsubmit="sendMessage(event)" class="p-4 bg-slate-900 border-t border-slate-800 flex gap-2">
+      <div class="p-4 bg-slate-900 border-t border-slate-800 flex gap-2">
         <button type="button" onclick="startVoice()" title="Voice Order" class="bg-slate-800 hover:bg-slate-700 px-3 rounded-xl border border-slate-700">🎤</button>
-        <input id="chat-input" type="text" placeholder="Ask Genie to find dishes, edit cart, or confirm order..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
-        <button type="submit" class="bg-orange-500 hover:bg-orange-600 px-5 py-2.5 rounded-xl font-semibold text-sm">Send</button>
-      </form>
+        <input id="chat-input" onkeydown="if(event.key==='Enter') sendMessage()" type="text" placeholder="Ask Genie to find dishes, edit cart, or confirm order..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+        <button type="button" onclick="sendMessage()" class="bg-orange-500 hover:bg-orange-600 px-5 py-2.5 rounded-xl font-semibold text-sm">Send</button>
+      </div>
     </section>
 
-    <!-- Right: Live Cart + SSE Order Tracker (5 cols) -->
     <aside class="lg:col-span-5 bg-slate-900/50 p-5 overflow-y-auto space-y-6">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
@@ -96,25 +91,19 @@
     </aside>
   </div>
 
-  <!-- Profile Edit Modal -->
   <div id="profile-modal" class="is-hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-3 text-sm">
       <h3 class="font-bold text-lg">Edit Dietary & Delivery Profile</h3>
-      <label class="block text-xs text-slate-400">City</label>
       <select id="edit-city" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
         <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
         <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
       </select>
-      <label class="block text-xs text-slate-400">Diet</label>
       <select id="edit-diet" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
         <option value="veg">Veg</option><option value="jain">Jain</option>
         <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-Veg</option>
       </select>
-      <label class="block text-xs text-slate-400">Delivery Address</label>
       <input id="edit-address" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
-      <label class="block text-xs text-slate-400">Allergens (comma-separated)</label>
       <input id="edit-allergens" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
-      <label class="block text-xs text-slate-400">Default Budget (₹)</label>
       <input id="edit-budget" type="number" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2" />
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-lg bg-slate-800">Cancel</button>
@@ -141,10 +130,10 @@
         : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
     }
 
-    async function handleAuth(e) {
-      e.preventDefault();
-      const email = document.getElementById("auth-email").value;
+    async function submitAuth() {
+      const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
+      if (!email || !password) return alert("Please enter email and password.");
       const body = authMode === "login"
         ? { email, password }
         : {
@@ -223,7 +212,7 @@
 
     function quickSend(text) {
       document.getElementById("chat-input").value = text;
-      sendMessage(new Event("submit"));
+      sendMessage();
     }
 
     function startVoice() {
@@ -235,21 +224,7 @@
       rec.start();
     }
 
-    function summarizeToolResult(name, raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.error) return "blocked/error (" + parsed.error.slice(0, 45) + "...)";
-        if (Array.isArray(parsed)) return parsed.length + " results";
-        if (parsed.dishes) return parsed.dishes.length + " safe dishes";
-        if (parsed.confirmation_id) return "mandate " + parsed.confirmation_id + " (₹" + parsed.total_amount + ")";
-        if (parsed.order_id) return parsed.order_id + " → " + parsed.status;
-        if (parsed.items) return parsed.items.length + " items · ₹" + parsed.subtotal;
-      } catch (_) {}
-      return "done";
-    }
-
-    async function sendMessage(e) {
-      e.preventDefault();
+    async function sendMessage() {
       const input = document.getElementById("chat-input");
       const msg = input.value.trim();
       if (!msg) return;
@@ -290,14 +265,11 @@
           if (ev.type === "tool_call") {
             const det = document.createElement("details");
             det.className = "bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
-            det.innerHTML = '<summary class="cursor-pointer">⚡ <span class="tool-label">' + ev.name + ' → running...</span></summary><div class="mt-1 text-slate-400">Args: ' + JSON.stringify(ev.args) + '</div><pre class="mt-1 text-slate-300 overflow-x-auto"></pre>';
+            det.innerHTML = "<summary class='cursor-pointer'>⚡ " + ev.name + "</summary><pre class='mt-1 text-slate-300 overflow-x-auto'>Args: " + JSON.stringify(ev.args) + "\n</pre>";
             toolsBox.appendChild(det);
           } else if (ev.type === "tool_result") {
-            const last = toolsBox.lastElementChild;
-            if (last) {
-              last.querySelector(".tool-label").textContent = ev.name + " → " + summarizeToolResult(ev.name, ev.result);
-              last.querySelector("pre").textContent = ev.result;
-            }
+            const last = toolsBox.lastElementChild && toolsBox.lastElementChild.querySelector("pre");
+            if (last) last.textContent += "Result: " + ev.result;
             if (ev.name === "preview_order") {
               try {
                 const p = JSON.parse(ev.result);
@@ -315,9 +287,9 @@
       if (pendingPreview) {
         const card = document.createElement("div");
         card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2";
-        card.innerHTML = '<div class="font-semibold text-emerald-300">🔐 Signed Order Mandate Ready (' + pendingPreview.confirmation_id + ')</div>' +
-          '<div class="text-slate-300">' + pendingPreview.restaurant_name + ' · Total: <b>₹' + pendingPreview.total_amount + '</b> · ETA ~' + pendingPreview.eta_minutes + 'm</div>' +
-          '<button type="button" onclick="quickSend(\'Yes, confirm order ' + pendingPreview.confirmation_id + '\')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg">✓ Confirm & Place Order</button>';
+        card.innerHTML = "<div class='font-semibold text-emerald-300'>🔐 Signed Mandate Ready (" + pendingPreview.confirmation_id + ")</div>" +
+          "<div class='text-slate-300'>" + pendingPreview.restaurant_name + " · Total: ₹" + pendingPreview.total_amount + " · ETA ~" + pendingPreview.eta_minutes + "m</div>" +
+          "<button type='button' onclick=\"quickSend('Yes, confirm order " + pendingPreview.confirmation_id + "')\" class='bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg'>✓ Confirm & Place Order</button>";
         assistantWrap.appendChild(card);
       }
 
@@ -341,33 +313,34 @@
       const cart = await res.json();
       const body = document.getElementById("cart-body");
       document.getElementById("cart-eta").textContent = cart.eta_minutes ? "ETA ~" + cart.eta_minutes + " mins" : "";
-if (!cart.items || !cart.items.length) {
-body.innerHTML = 'Your cart is empty.';
-} else {
-body.innerHTML = '' + cart.restaurant_name + '' +
-cart.items.map(i => '' + i.quantity + '× ' + i.name + '₹' + i.line_total + '').join("") +
-'Subtotal₹' + cart.subtotal + '';
-}
-}
-function startOrderSSE() {
-if (orderStream) orderStream.close();
-orderStream = new EventSource("/api/orders/stream?token=" + encodeURIComponent(token));
-orderStream.onmessage = (e) => {
-const orders = JSON.parse(e.data);
+      if (!cart.items || !cart.items.length) {
+        body.innerHTML = "<span class='text-slate-400'>Your cart is empty.</span>";
+      } else {
+        body.innerHTML = "<div class='font-medium text-slate-200 mb-2'>" + cart.restaurant_name + "</div>" +
+          cart.items.map(i => "<div class='flex justify-between py-1 border-b border-slate-800/70'><span>" + i.quantity + "× " + i.name + "</span><span>₹" + i.line_total + "</span></div>").join("") +
+          "<div class='flex justify-between font-bold text-white pt-2.5'><span>Subtotal</span><span>₹" + cart.subtotal + "</span></div>";
+      }
+    }
+
+    function startOrderSSE() {
+      if (orderStream) orderStream.close();
+      orderStream = new EventSource("/api/orders/stream?token=" + encodeURIComponent(token));
+      orderStream.onmessage = (e) => {
+        const orders = JSON.parse(e.data);
 const ob = document.getElementById("orders-body");
 if (!orders.length) {
-ob.innerHTML = 'No orders placed yet.';
+ob.innerHTML = "No orders placed yet.";
 return;
 }
 ob.innerHTML = orders.map(o =>
-'' +
-'' +
-'' + o.id + '' +
-'' + o.status + '' +
-'' +
-'' + o.items_snapshot.map(x => x.quantity + '× ' + x.name).join(", ") + '' +
-'Total: ₹' + o.total_amount + ' · ETA ' + o.eta_minutes + 'm' +
-''
+"" +
+"" +
+"" + o.id + "" +
+"" + o.status + "" +
+"" +
+"" + o.items_snapshot.map(x => x.quantity + "× " + x.name).join(", ") + "" +
+"Total: ₹" + o.total_amount + " · ETA " + o.eta_minutes + "m" +
+""
 ).join("");
 };
 }

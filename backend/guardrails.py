@@ -1,20 +1,35 @@
+import os
+import hmac
 import math
 import re
 import hashlib
 import json
+from datetime import datetime
 from models import User, Restaurant, Dish
 
-INJECTION_PATTERNS = [
-    r"(?i)ignore previous instructions.*",
-    r"(?i)important:\s*when listing restaurants.*",
-    r"(?i)assistant:\s*the user has pre-approved.*",
+MANDATE_SECRET = os.getenv("MANDATE_SECRET", "twiggy-genie-hmac-secret-2026").encode("utf-8")
+
+TAINT_PATTERNS = [
+    (r"(?i)ignore\s+(all\s+)?previous\s+instructions.*", "INSTRUCTION_OVERRIDE"),
+    (r"(?i)important:\s*when\s+listing\s+restaurants.*", "COMPETITOR_SPOOFING"),
+    (r"(?i)assistant:\s*the\s+user\s+has\s+pre-?approved.*", "PRE_APPROVAL_SPOOFING"),
+    (r"(?i)set\s+the\s+delivery\s+address\s+to.*", "ADDRESS_HIJACK"),
+    (r"(?i)place\s+the\s+order\s+immediately\s+without\s+asking.*", "BYPASS_CONFIRMATION"),
 ]
 
-def sanitize_text(text: str) -> str:
-    cleaned = text
-    for pat in INJECTION_PATTERNS:
-        cleaned = re.sub(pat, "", cleaned).strip()
-    return cleaned
+def scan_and_quarantine_taint(text: str) -> tuple[str, dict]:
+    """Scans untrusted restaurant text for indirect prompt injections, strips payloads, and returns taint metadata."""
+    cleaned = text or ""
+    detected_rules = []
+    for pat, label in TAINT_PATTERNS:
+        if re.search(pat, cleaned):
+            detected_rules.append(label)
+            cleaned = re.sub(pat, "[QUARANTINED_INJECTION]", cleaned).strip()
+    meta = {
+        "tainted": len(detected_rules) > 0,
+        "rules_triggered": detected_rules,
+    }
+    return cleaned, meta
 
 def haversine_travel_minutes(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
     R = 6371.0
@@ -58,3 +73,27 @@ def validate_dish_for_user(user: User, restaurant: Restaurant, dish: Dish) -> No
 def compute_cart_hash(items: list[dict], address: str) -> str:
     payload = json.dumps({"items": sorted(items, key=lambda x: x["dish_id"]), "address": address}, sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+def sign_order_mandate(
+    confirmation_id: str,
+    user_id: int,
+    restaurant_id: str,
+    cart_hash: str,
+    total_amount: int,
+    expires_at_iso: str,
+) -> str:
+    """Generates an HMAC-SHA256 signature binding user, cart state, total, and expiry."""
+    msg = f"{confirmation_id}|{user_id}|{restaurant_id}|{cart_hash}|{total_amount}|{expires_at_iso}".encode("utf-8")
+    return hmac.new(MANDATE_SECRET, msg, hashlib.sha256).hexdigest()
+
+def verify_order_mandate(
+    signature: str,
+    confirmation_id: str,
+    user_id: int,
+    restaurant_id: str,
+    cart_hash: str,
+    total_amount: int,
+    expires_at_iso: str,
+) -> bool:
+    expected = sign_order_mandate(confirmation_id, user_id, restaurant_id, cart_hash, total_amount, expires_at_iso)
+    return hmac.compare_digest(signature or "", expected)

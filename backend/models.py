@@ -58,6 +58,7 @@ class CartItem(SQLModel, table=True):
 
 class OrderPreview(SQLModel, table=True):
     confirmation_id: str = Field(primary_key=True)
+    signature: str = ""
     user_id: int = Field(foreign_key="user.id", index=True)
     restaurant_id: str
     cart_hash: str

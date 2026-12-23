@@ -7,12 +7,14 @@ from mcp.server.fastmcp import FastMCP
 
 from models import User, Restaurant, Dish, CartItem, OrderPreview, Order
 from guardrails import (
-    sanitize_text,
+    scan_and_quarantine_taint,
     haversine_travel_minutes,
     check_diet_allowed,
     check_allergens_allowed,
     validate_dish_for_user,
     compute_cart_hash,
+    sign_order_mandate,
+    verify_order_mandate,
 )
 
 mcp = FastMCP("Twiggy Genie MCP", stateless_http=True)
@@ -71,18 +73,21 @@ def search_restaurants(
             if min_rating and r.rating < min_rating:
                 continue
             travel_eta = haversine_travel_minutes(user.lat, user.lng, r.lat, r.lng)
+            clean_desc, taint_meta = scan_and_quarantine_taint(r.description)
             results.append({
                 "id": r.id,
                 "name": r.name,
                 "city": r.city,
                 "cuisine": r.cuisine,
-                "description": f"<restaurant_description>{sanitize_text(r.description)}</restaurant_description>",
+                "description": f"<restaurant_description>{clean_desc}</restaurant_description>",
+                "taint_firewall": taint_meta,
                 "rating": r.rating,
                 "is_open": r.is_open,
                 "open_hours": r.open_hours,
                 "price_band": r.price_band,
                 "estimated_travel_minutes": travel_eta,
             })
+
         if max_eta_minutes:
             results = [x for x in results if x["estimated_travel_minutes"] < max_eta_minutes]
         results.sort(key=lambda x: (-x["rating"], x["estimated_travel_minutes"]))
@@ -250,7 +255,7 @@ def view_cart() -> dict:
 
 @mcp.tool()
 def preview_order() -> dict:
-    """Generate an immutable order preview and confirmation_id required before calling place_order."""
+    """Generate an immutable HMAC-signed order mandate and confirmation_id required before calling place_order."""
     user = _extract_mcp_user()
     cart = view_cart()
     if not cart["items"]:
@@ -265,15 +270,25 @@ def preview_order() -> dict:
 
         cart_hash = compute_cart_hash(cart["items"], user.address)
         conf_id = f"CONF-{uuid.uuid4().hex[:10].upper()}"
+        exp_dt = datetime.utcnow() + timedelta(minutes=5)
+        sig = sign_order_mandate(
+            conf_id,
+            user.id,
+            rest.id,
+            cart_hash,
+            cart["subtotal"],
+            exp_dt.isoformat(),
+        )
         preview = OrderPreview(
             confirmation_id=conf_id,
+            signature=sig,
             user_id=user.id,
             restaurant_id=rest.id,
             cart_hash=cart_hash,
             total_amount=cart["subtotal"],
             eta_minutes=cart["eta_minutes"],
             requires_high_value_ack=(cart["subtotal"] > 2000),
-            expires_at=datetime.utcnow() + timedelta(minutes=5),
+            expires_at=exp_dt,
         )
         session.add(preview)
         session.commit()
@@ -284,6 +299,7 @@ def preview_order() -> dict:
         )
         return {
             "confirmation_id": conf_id,
+            "mandate_signature": sig[:16] + "...",
             "restaurant_name": rest.name,
             "items": cart["items"],
             "total_amount": cart["subtotal"],
@@ -293,10 +309,9 @@ def preview_order() -> dict:
             "warning": warning_msg,
         }
 
-
 @mcp.tool()
 def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dict:
-    """Place an order using a valid, unexpired confirmation_id from preview_order."""
+    """Place an order using a valid, unexpired, HMAC-signed confirmation_id from preview_order."""
     user = _extract_mcp_user()
     if not confirmation_id:
         return {"error": "confirmation_id is required. Call preview_order first."}
@@ -308,6 +323,16 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
         preview = session.get(OrderPreview, confirmation_id)
         if not preview or preview.user_id != user.id:
             return {"error": "Invalid confirmation_id."}
+        if not verify_order_mandate(
+            preview.signature,
+            preview.confirmation_id,
+            user.id,
+            preview.restaurant_id,
+            preview.cart_hash,
+            preview.total_amount,
+            preview.expires_at.isoformat(),
+        ):
+            return {"error": "Cryptographic mandate signature verification failed."}
         if preview.used:
             return {"error": "confirmation_id has already been used."}
         if datetime.utcnow() > preview.expires_at:

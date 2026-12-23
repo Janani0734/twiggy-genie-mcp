@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from fastapi import Request
 from sqlmodel import Session, select
@@ -148,10 +148,17 @@ def get_menu(
         }
 
 DELIVERY_FEE_FLAT = 25
-SNACK_KEYWORDS = ("vada", "dabeli", "samosa", "pakora", "chaat", "idli", "poha", "upma", "sandwich", "cake", "ice cream", "tea", "coffee", "juice")
+NON_MEAL_CUISINES = ("dessert", "bakery", "beverage", "ice cream", "mithai", "sweet")
+SNACK_KEYWORDS = (
+    "vada", "dabeli", "samosa", "pakora", "chaat", "idli", "poha", "upma",
+    "sandwich", "cake", "ice cream", "rasmalai", "gulab jamun", "kheer", "tea", "coffee", "juice",
+)
 
 def _calc_delivery_fee(subtotal: int) -> int:
     return 0 if subtotal >= 500 else DELIVERY_FEE_FLAT
+
+def as_utc(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 @mcp.tool()
 def plan_meal(
@@ -159,27 +166,33 @@ def plan_meal(
     max_eta_minutes: Optional[int] = None,
     min_spice: Optional[int] = None,
     max_spice: Optional[int] = None,
+    spicy_only: bool = False,
     cuisine: Optional[str] = None,
     jain_only: bool = False,
     meal_type: Optional[str] = None,
     num_items: int = 1,
 ) -> list[dict]:
-    """Single-step constraint solver: finds top diet-safe, allergen-free dishes matching total budget (incl. delivery fee), ETA, spice, and meal type."""
+    """Read-only constraint solver: finds top diet-safe, allergen-free, deduplicated dishes matching budget (incl. fee), ETA, spice, and meal type."""
     user = _extract_mcp_user()
     budget_cap = max_budget if max_budget is not None else user.budget
+    effective_min_spice = max(min_spice or 0, 3) if spicy_only else min_spice
+
     with Session(_engine) as session:
         in_cart_ids = {
             ci.dish_id for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
         }
-        restaurants = {
-            r.id: r
-            for r in session.exec(select(Restaurant)).all()
-            if r.city.lower() == user.city.lower()
-            and r.is_open
-            and (not cuisine or cuisine.lower() in r.cuisine.lower())
-        }
+        restaurants = {}
+        for r in session.exec(select(Restaurant)).all():
+            if r.city.lower() != user.city.lower() or not r.is_open:
+                continue
+            if cuisine and cuisine.lower() not in r.cuisine.lower():
+                continue
+            if meal_type in ("dinner", "lunch") and any(k in r.cuisine.lower() for k in NON_MEAL_CUISINES):
+                continue
+            restaurants[r.id] = r
+
         dishes = session.exec(select(Dish)).all()
-        candidates = []
+        raw_candidates = []
         for d in dishes:
             if d.id in in_cart_ids:
                 continue
@@ -196,18 +209,20 @@ def plan_meal(
             total_eta = d.prep_minutes + travel
             if max_eta_minutes is not None and total_eta > max_eta_minutes:
                 continue
-            if min_spice is not None and d.spice_level < min_spice:
+            if effective_min_spice is not None and d.spice_level < effective_min_spice:
                 continue
             if max_spice is not None and d.spice_level > max_spice:
                 continue
+            if meal_type in ("dinner", "lunch") and any(kw in d.name.lower() for kw in SNACK_KEYWORDS):
+                continue
+
             subtotal = d.price * num_items
             fee = _calc_delivery_fee(subtotal)
             grand_total = subtotal + fee
             if grand_total > budget_cap:
                 continue
-            is_snack = any(kw in d.name.lower() for kw in SNACK_KEYWORDS)
-            meal_penalty = 1 if (meal_type in ("dinner", "lunch") and is_snack) else 0
-            candidates.append({
+
+            raw_candidates.append({
                 "dish_id": d.id,
                 "dish_name": d.name,
                 "restaurant_id": rest.id,
@@ -223,21 +238,33 @@ def plan_meal(
                 "jain_friendly": d.jain_friendly,
                 "total_eta_minutes": total_eta,
                 "rating": d.rating,
-                "_meal_penalty": meal_penalty,
             })
-        candidates.sort(key=lambda x: (x["_meal_penalty"], -x["rating"], x["total_eta_minutes"], x["total_with_fee"]))
-        for c in candidates:
-            c.pop("_meal_penalty", None)
-        return candidates[:8]
 
+        # Sort best-rated, fastest, cheapest first, and deduplicate identical (restaurant_id, dish_name)
+        raw_candidates.sort(key=lambda x: (-x["rating"], x["total_eta_minutes"], x["total_with_fee"]))
+        deduped = []
+        seen_names = set()
+        for c in raw_candidates:
+            key = (c["restaurant_id"], c["dish_name"].strip().lower())
+            if key in seen_names:
+                continue
+            seen_names.add(key)
+            deduped.append(c)
+        return deduped[:6]
 
 @mcp.tool()
-def add_to_cart(
-    dish_id: str,
-    quantity: int = 1,
-    clear_existing_if_different_restaurant: bool = False,
-) -> dict:
-    """Add a dish to the user's cart. Enforces diet, allergen, and open-restaurant guardrails in code."""
+def clear_cart() -> dict:
+    """Clear all items from the user's cart after the user explicitly confirms switching restaurants."""
+    user = _extract_mcp_user()
+    with Session(_engine) as session:
+        for item in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
+            session.delete(item)
+        session.commit()
+    return view_cart()
+
+@mcp.tool()
+def add_to_cart(dish_id: str, quantity: int = 1) -> dict:
+    """Add a dish to the user's cart. Enforces diet, allergen, open-restaurant, and single-restaurant cart guardrails in code."""
     user = _extract_mcp_user()
     if quantity <= 0:
         return {"error": "Quantity must be at least 1."}
@@ -255,11 +282,13 @@ def add_to_cart(
 
         existing = session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
         if existing and existing[0].restaurant_id != rest.id:
-            if not clear_existing_if_different_restaurant:
-                return {"error": f"Cart has items from {existing[0].restaurant_id}. Pass clear_existing_if_different_restaurant=True to replace."}
-            for item in existing:
-                session.delete(item)
-            session.commit()
+            old_rest = session.get(Restaurant, existing[0].restaurant_id)
+            return {
+                "needs_cart_switch_confirmation": True,
+                "current_restaurant": old_rest.name if old_rest else existing[0].restaurant_id,
+                "new_restaurant": rest.name,
+                "message": f"Your cart already has items from {old_rest.name if old_rest else existing[0].restaurant_id}. Ask the user if they want to clear it and switch to {rest.name} (call clear_cart first if confirmed).",
+            }
 
         same_item = session.exec(
             select(CartItem).where(CartItem.user_id == user.id, CartItem.dish_id == dish_id)
@@ -271,76 +300,6 @@ def add_to_cart(
             session.add(CartItem(user_id=user.id, restaurant_id=rest.id, dish_id=dish_id, quantity=quantity))
         session.commit()
     return view_cart()
-
-
-@mcp.tool()
-def update_cart_item(dish_id: str, quantity: int) -> dict:
-    """Update quantity of a dish in the cart (or remove if quantity <= 0)."""
-    user = _extract_mcp_user()
-    with Session(_engine) as session:
-        item = session.exec(
-            select(CartItem).where(CartItem.user_id == user.id, CartItem.dish_id == dish_id)
-        ).first()
-        if not item:
-            return {"error": f"Dish {dish_id} is not in your cart."}
-        if quantity <= 0:
-            session.delete(item)
-        else:
-            item.quantity = quantity
-            session.add(item)
-        session.commit()
-    return view_cart()
-
-
-@mcp.tool()
-def remove_from_cart(dish_id: str) -> dict:
-    """Remove a dish from the user's cart."""
-    return update_cart_item(dish_id=dish_id, quantity=0)
-
-
-@mcp.tool()
-def view_cart() -> dict:
-    """View the current user's cart items, subtotal, delivery fee, total, and estimated delivery ETA."""
-    user = _extract_mcp_user()
-    with Session(_engine) as session:
-        items = session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
-        if not items:
-            return {"items": [], "subtotal": 0, "delivery_fee": 0, "total_amount": 0, "eta_minutes": 0, "delivery_address": user.address}
-        rest = session.get(Restaurant, items[0].restaurant_id)
-        travel = haversine_travel_minutes(user.lat, user.lng, rest.lat, rest.lng)
-        detailed, subtotal, max_prep = [], 0, 0
-        for ci in items:
-            d = session.get(Dish, ci.dish_id)
-            line_total = d.price * ci.quantity
-            subtotal += line_total
-            max_prep = max(max_prep, d.prep_minutes)
-            detailed.append({
-                "dish_id": d.id,
-                "name": d.name,
-                "quantity": ci.quantity,
-                "unit_price": d.price,
-                "line_total": line_total,
-                "veg_type": d.veg_type,
-                "jain_friendly": d.jain_friendly,
-                "spice_level": d.spice_level,
-                "allergens": d.allergens,
-            })
-        fee = _calc_delivery_fee(subtotal)
-        total_amount = subtotal + fee
-        return {
-            "restaurant_id": rest.id,
-            "restaurant_name": rest.name,
-            "items": detailed,
-            "subtotal": subtotal,
-            "delivery_fee": fee,
-            "total_amount": total_amount,
-            "user_budget": user.budget,
-            "within_user_budget": total_amount <= user.budget,
-            "eta_minutes": max_prep + travel,
-            "delivery_address": user.address,
-            "requires_high_value_confirmation": total_amount > 2000,
-        }
-
 
 @mcp.tool()
 def preview_order() -> dict:
@@ -359,13 +318,13 @@ def preview_order() -> dict:
 
         cart_hash = compute_cart_hash(cart["items"], user.address)
         conf_id = f"CONF-{uuid.uuid4().hex[:10].upper()}"
-        exp_dt = datetime.utcnow() + timedelta(minutes=5)
+        exp_dt = datetime.now(timezone.utc) + timedelta(minutes=5)
         sig = sign_order_mandate(
             conf_id,
             user.id,
             rest.id,
             cart_hash,
-            cart["subtotal"],
+            cart["total_amount"],
             exp_dt.isoformat(),
         )
         preview = OrderPreview(
@@ -374,16 +333,17 @@ def preview_order() -> dict:
             user_id=user.id,
             restaurant_id=rest.id,
             cart_hash=cart_hash,
-            total_amount=cart["subtotal"],
+            total_amount=cart["total_amount"],
             eta_minutes=cart["eta_minutes"],
-            requires_high_value_ack=(cart["subtotal"] > 2000),
+            requires_high_value_ack=(cart["total_amount"] > 2000),
             expires_at=exp_dt,
         )
         session.add(preview)
         session.commit()
+        effective_diet = "jain" if all(i["jain_friendly"] for i in cart["items"]) else user.diet
         warning_msg = (
             "Order exceeds ₹2,000. Explicitly ask the user to confirm this high-value order before calling place_order with high_value_confirmed=True."
-            if cart["subtotal"] > 2000
+            if cart["total_amount"] > 2000
             else "Show this summary to the user and wait for explicit approval before calling place_order."
         )
         return {
@@ -391,10 +351,14 @@ def preview_order() -> dict:
             "mandate_signature": sig[:16] + "...",
             "restaurant_name": rest.name,
             "items": cart["items"],
-            "total_amount": cart["subtotal"],
+            "subtotal": cart["subtotal"],
+            "delivery_fee": cart["delivery_fee"],
+            "total_amount": cart["total_amount"],
+            "within_user_budget": cart["within_user_budget"],
+            "effective_diet": effective_diet,
             "eta_minutes": cart["eta_minutes"],
             "delivery_address": user.address,
-            "requires_high_value_confirmation": cart["subtotal"] > 2000,
+            "requires_high_value_confirmation": cart["total_amount"] > 2000,
             "warning": warning_msg,
         }
 
@@ -412,56 +376,54 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
         preview = session.get(OrderPreview, confirmation_id)
         if not preview or preview.user_id != user.id:
             return {"error": "Invalid confirmation_id."}
+        exp_aware = as_utc(preview.expires_at)
         if not verify_order_mandate(
             preview.signature,
             preview.confirmation_id,
             user.id,
             preview.restaurant_id,
-            preview.cart_hash,
-            preview.total_amount,
-            preview.expires_at.isoformat(),
-        ):
-            return {"error": "Cryptographic mandate signature verification failed."}
-        if preview.used:
-            return {"error": "confirmation_id has already been used."}
-        if datetime.utcnow() > preview.expires_at:
-            return {"error": "confirmation_id has expired. Call preview_order again."}
-        if preview.cart_hash != compute_cart_hash(cart["items"], user.address):
-            return {"error": "Cart or address changed after preview_order. Call preview_order again."}
-        if preview.requires_high_value_ack and not high_value_confirmed:
-            return {
-                "error": "Order exceeds ₹2,000. User must explicitly confirm high-value order (pass high_value_confirmed=True)."
-            }
-
-        rest = session.get(Restaurant, preview.restaurant_id)
-        if not rest or not rest.is_open:
-            return {"error": "Restaurant is closed."}
-
-        order_id = f"ORD-{uuid.uuid4().hex[:8].upper()}"
-        order = Order(
-            id=order_id,
-            user_id=user.id,
-            restaurant_id=rest.id,
-            items_snapshot=cart["items"],
-            total_amount=preview.total_amount,
-            delivery_address=user.address,
-            eta_minutes=preview.eta_minutes,
-            status="PLACED",
-        )
-        preview.used = True
-        session.add(order)
-        session.add(preview)
-        for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
-            session.delete(ci)
-        session.commit()
-        return {
-            "order_id": order_id,
-            "status": "PLACED",
-            "total_amount": order.total_amount,
-            "eta_minutes": order.eta_minutes,
-            "delivery_address": order.delivery_address,
-        }
-
+preview.cart_hash,
+preview.total_amount,
+exp_aware.isoformat(),
+):
+return {"error": "Cryptographic mandate signature verification failed."}
+if preview.used:
+return {"error": "confirmation_id has already been used."}
+if datetime.now(timezone.utc) > exp_aware:
+return {"error": "confirmation_id has expired. Call preview_order again."}
+if preview.cart_hash != compute_cart_hash(cart["items"], user.address):
+return {"error": "Cart or address changed after preview_order. Call preview_order again."}
+if preview.requires_high_value_ack and not high_value_confirmed:
+return {
+"error": "Order exceeds ₹2,000. User must explicitly confirm high-value order (pass high_value_confirmed=True)."
+}
+rest = session.get(Restaurant, preview.restaurant_id)
+if not rest or not rest.is_open:
+return {"error": "Restaurant is closed."}
+order_id = f"ORD-{uuid.uuid4().hex[:8].upper()}"
+order = Order(
+id=order_id,
+user_id=user.id,
+restaurant_id=rest.id,
+items_snapshot=cart["items"],
+total_amount=preview.total_amount,
+delivery_address=user.address,
+eta_minutes=preview.eta_minutes,
+status="PLACED",
+)
+preview.used = True
+session.add(order)
+session.add(preview)
+for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
+session.delete(ci)
+session.commit()
+return {
+"order_id": order_id,
+"status": "PLACED",
+"total_amount": order.total_amount,
+"eta_minutes": order.eta_minutes,
+"delivery_address": order.delivery_address,
+}
 
 @mcp.tool()
 def track_order(order_id: str) -> dict:

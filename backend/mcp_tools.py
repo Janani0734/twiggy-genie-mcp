@@ -17,7 +17,8 @@ from guardrails import (
     verify_order_mandate,
 )
 
-mcp = FastMCP("Twiggy Genie MCP", stateless_http=True)
+mcp = FastMCP("Twiggy Genie MCP", stateless_http=True, streamable_http_path="/")
+
 _engine = None
 
 
@@ -146,6 +147,63 @@ def get_menu(
             "dishes": menu_items,
         }
 
+@mcp.tool()
+def plan_meal(
+    max_budget: Optional[int] = None,
+    max_eta_minutes: Optional[int] = None,
+    min_spice: Optional[int] = None,
+    max_spice: Optional[int] = None,
+    cuisine: Optional[str] = None,
+    num_items: int = 1,
+) -> list[dict]:
+    """Find top-rated diet-safe and allergen-free meal options matching budget, ETA, spice, and cuisine constraints."""
+    user = _extract_mcp_user()
+    budget_cap = max_budget if max_budget is not None else user.budget
+    with Session(_engine) as session:
+        restaurants = {
+            r.id: r
+            for r in session.exec(select(Restaurant)).all()
+            if r.city.lower() == user.city.lower()
+            and r.is_open
+            and (not cuisine or cuisine.lower() in r.cuisine.lower())
+        }
+        dishes = session.exec(select(Dish)).all()
+        candidates = []
+        for d in dishes:
+            rest = restaurants.get(d.restaurant_id)
+            if not rest:
+                continue
+            ok_diet, _ = check_diet_allowed(user.diet, d)
+            ok_allergy, _ = check_allergens_allowed(user.allergens, d)
+            if not ok_diet or not ok_allergy:
+                continue
+            travel = haversine_travel_minutes(user.lat, user.lng, rest.lat, rest.lng)
+            total_eta = d.prep_minutes + travel
+            if max_eta_minutes is not None and total_eta > max_eta_minutes:
+                continue
+            if min_spice is not None and d.spice_level < min_spice:
+                continue
+            if max_spice is not None and d.spice_level > max_spice:
+                continue
+            if d.price * num_items > budget_cap:
+                continue
+            candidates.append({
+                "dish_id": d.id,
+                "dish_name": d.name,
+                "restaurant_id": rest.id,
+                "restaurant_name": rest.name,
+                "cuisine": rest.cuisine,
+                "unit_price": d.price,
+                "bundle_total": d.price * num_items,
+                "quantity": num_items,
+                "spice_level": d.spice_level,
+                "veg_type": d.veg_type,
+                "jain_friendly": d.jain_friendly,
+                "total_eta_minutes": total_eta,
+                "rating": d.rating,
+            })
+        candidates.sort(key=lambda x: (-x["rating"], x["total_eta_minutes"], x["bundle_total"]))
+        return candidates[:8]
 
 @mcp.tool()
 def add_to_cart(

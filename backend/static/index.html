@@ -123,7 +123,7 @@
     </div>
   </div>
 
-  <script>
+    <script>
     let token = localStorage.getItem("twg_token") || "";
     let profile = JSON.parse(localStorage.getItem("twg_profile") || "null");
     let authMode = "signup";
@@ -133,204 +133,242 @@
     function setAuthMode(mode) {
       authMode = mode;
       document.getElementById("signup-fields").classList.toggle("is-hidden", mode === "login");
-      document.getElementById("tab-signup").className = mode === "signup" ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm" : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
-      document.getElementById("tab-login").className = mode === "login" ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm" : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
+      document.getElementById("tab-signup").className = mode === "signup"
+        ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm"
+        : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
+      document.getElementById("tab-login").className = mode === "login"
+        ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm"
+        : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
     }
 
     async function handleAuth(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email").value;
       const password = document.getElementById("auth-password").value;
-      const body = authMode === "login" ? { email, password } : {
-        email, password,
-city: document.getElementById("auth-city").value,
-diet: document.getElementById("auth-diet").value,
-address: document.getElementById("auth-address").value,
-allergens: document.getElementById("auth-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
-budget: Number(document.getElementById("auth-budget").value) || 500
-};
-const res = await fetch(/api/auth/${authMode}, {
-method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-});
-const data = await res.json();
-if (!res.ok) return alert(data.detail || "Auth failed");
-token = data.token; profile = data.profile;
-localStorage.setItem("twg_token", token);
-localStorage.setItem("twg_profile", JSON.stringify(profile));
-enterApp();
-}
-function enterApp() {
-document.getElementById("auth-screen").classList.add("is-hidden");
-document.getElementById("app-screen").classList.remove("is-hidden");
-document.getElementById("user-badge").classList.remove("is-hidden");
-renderProfileBadge();
-refreshCart();
-startOrderSSE();
-}
-function renderProfileBadge() {
-const alg = (profile.allergens && profile.allergens.length) ?  · No ${profile.allergens.join(", ")} : "";
-document.getElementById("profile-summary").textContent = ${profile.city} · ${profile.diet.toUpperCase()}${alg} · ₹${profile.budget};
-}
-function openProfileModal() {
-document.getElementById("edit-city").value = profile.city || "Bengaluru";
-document.getElementById("edit-diet").value = profile.diet || "veg";
-document.getElementById("edit-address").value = profile.address || "";
-document.getElementById("edit-allergens").value = (profile.allergens || []).join(", ");
-document.getElementById("edit-budget").value = profile.budget || 500;
-document.getElementById("profile-modal").classList.remove("is-hidden");
-}
-function closeProfileModal() {
-document.getElementById("profile-modal").classList.add("is-hidden");
-}
-async function saveProfile() {
-const res = await fetch("/api/profile", {
-method: "PUT",
-headers: { "Content-Type": "application/json", "Authorization": Bearer ${token} },
-body: JSON.stringify({
-city: document.getElementById("edit-city").value,
-diet: document.getElementById("edit-diet").value,
-address: document.getElementById("edit-address").value,
-allergens: document.getElementById("edit-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
-budget: Number(document.getElementById("edit-budget").value)
-})
-});
-profile = await res.json();
-localStorage.setItem("twg_profile", JSON.stringify(profile));
-renderProfileBadge();
-closeProfileModal();
-}
-function logout() {
-if (orderStream) orderStream.close();
-localStorage.clear();
-location.reload();
-}
-function quickSend(text) {
-document.getElementById("chat-input").value = text;
-sendMessage(new Event("submit"));
-}
-function startVoice() {
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) return alert("Voice recognition not supported in this browser.");
-const rec = new SR();
-rec.lang = "en-IN";
-rec.onresult = (e) => quickSend(e.results[0][0].transcript);
-rec.start();
-}
-function summarizeToolResult(name, raw) {
-try {
-const parsed = JSON.parse(raw);
-if (parsed.error) return blocked/error (${parsed.error.slice(0, 45)}...);
-if (Array.isArray(parsed)) return ${parsed.length} results;
-if (parsed.dishes) return ${parsed.dishes.length} safe dishes;
-if (parsed.confirmation_id) return mandate ${parsed.confirmation_id} (₹${parsed.total_amount});
-if (parsed.order_id) return ${parsed.order_id} → ${parsed.status};
-if (parsed.items) return ${parsed.items.length} items · ₹${parsed.subtotal};
-} catch (_) {}
-return "done";
-}
-async function sendMessage(e) {
-e.preventDefault();
-const input = document.getElementById("chat-input");
-const msg = input.value.trim();
-if (!msg) return;
-input.value = "";
-appendBubble(msg);
-const container = document.getElementById("chat-messages");
-const assistantWrap = document.createElement("div");
-assistantWrap.className = "space-y-2";
-const toolsBox = document.createElement("div");
-toolsBox.className = "space-y-1";
-const textBox = document.createElement("div");
-textBox.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-wrap leading-relaxed";
-textBox.textContent = "Thinking...";
-assistantWrap.appendChild(toolsBox);
-assistantWrap.appendChild(textBox);
-container.appendChild(assistantWrap);
-container.scrollTop = container.scrollHeight;
-const res = await fetch("/api/chat/stream", {
-method: "POST",
-headers: { "Content-Type": "application/json", "Authorization": Bearer ${token} },
-body: JSON.stringify({ message: msg, history: chatHistory })
-});
-const reader = res.body.getReader();
-const decoder = new TextDecoder();
-let assistantReply = "";
-let pendingPreview = null;
-while (true) {
-const { done, value } = await reader.read();
-if (done) break;
-const chunk = decoder.decode(value);
-for (const line of chunk.split("\n\n")) {
-if (!line.startsWith("data: ")) continue;
-const ev = JSON.parse(line.slice(6));
-if (ev.type === "tool_call") {
-const det = document.createElement("details");
-det.className = "bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
-det.innerHTML = <summary class="cursor-pointer">⚡ <span class="tool-label">${ev.name} → running...</span></summary><div class="mt-1 text-slate-400">Args: ${JSON.stringify(ev.args)}</div><pre class="mt-1 text-slate-300 overflow-x-auto"></pre>;
-toolsBox.appendChild(det);
-} else if (ev.type === "tool_result") {
-const last = toolsBox.lastElementChild;
-if (last) {
-last.querySelector(".tool-label").textContent = ${ev.name} → ${summarizeToolResult(ev.name, ev.result)};
-last.querySelector("pre").textContent = ev.result;
-}
-if (ev.name === "preview_order") {
-try {
-const p = JSON.parse(ev.result);
-if (p.confirmation_id) pendingPreview = p;
-} catch (_) {}
-}
-} else if (ev.type === "text") {
-assistantReply = ev.content;
-textBox.textContent = assistantReply;
-}
-container.scrollTop = container.scrollHeight;
-}
-}
-if (pendingPreview) {
-const card = document.createElement("div");
-card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2";
-card.innerHTML = <div class="font-semibold text-emerald-300">🔐 Signed Order Mandate Ready (${pendingPreview.confirmation_id})</div> <div class="text-slate-300">${pendingPreview.restaurant_name} · Total: <b>₹${pendingPreview.total_amount}</b> · ETA ~${pendingPreview.eta_minutes}m</div> <button type="button" onclick="quickSend('Yes, confirm order ${pendingPreview.confirmation_id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg">✓ Confirm & Place Order</button>;
-assistantWrap.appendChild(card);
-}
-chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: assistantReply });
-refreshCart();
-}
-function appendBubble(text) {
-const container = document.getElementById("chat-messages");
-const div = document.createElement("div");
-div.className = "ml-auto max-w-lg bg-orange-500 text-white rounded-2xl px-4 py-2.5 text-sm";
-div.textContent = text;
-container.appendChild(div);
-container.scrollTop = container.scrollHeight;
-}
-async function refreshCart() {
-if (!token) return;
-const res = await fetch("/api/cart", { headers: { "Authorization": Bearer ${token} } });
-if (!res.ok) return;
-const cart = await res.json();
-const body = document.getElementById("cart-body");
-document.getElementById("cart-eta").textContent = cart.eta_minutes ? ETA ~${cart.eta_minutes} mins : "";
+      const body = authMode === "login"
+        ? { email, password }
+        : {
+            email,
+            password,
+            city: document.getElementById("auth-city").value,
+            diet: document.getElementById("auth-diet").value,
+            address: document.getElementById("auth-address").value,
+            allergens: document.getElementById("auth-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
+            budget: Number(document.getElementById("auth-budget").value) || 500
+          };
+      const res = await fetch("/api/auth/" + authMode, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail || "Auth failed");
+      token = data.token;
+      profile = data.profile;
+      localStorage.setItem("twg_token", token);
+      localStorage.setItem("twg_profile", JSON.stringify(profile));
+      enterApp();
+    }
+
+    function enterApp() {
+      document.getElementById("auth-screen").classList.add("is-hidden");
+      document.getElementById("app-screen").classList.remove("is-hidden");
+      document.getElementById("user-badge").classList.remove("is-hidden");
+      renderProfileBadge();
+      refreshCart();
+      startOrderSSE();
+    }
+
+    function renderProfileBadge() {
+      const alg = (profile.allergens && profile.allergens.length) ? " · No " + profile.allergens.join(", ") : "";
+      document.getElementById("profile-summary").textContent = profile.city + " · " + profile.diet.toUpperCase() + alg + " · ₹" + profile.budget;
+    }
+
+    function openProfileModal() {
+      document.getElementById("edit-city").value = profile.city || "Bengaluru";
+      document.getElementById("edit-diet").value = profile.diet || "veg";
+      document.getElementById("edit-address").value = profile.address || "";
+      document.getElementById("edit-allergens").value = (profile.allergens || []).join(", ");
+      document.getElementById("edit-budget").value = profile.budget || 500;
+      document.getElementById("profile-modal").classList.remove("is-hidden");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal").classList.add("is-hidden");
+    }
+
+    async function saveProfile() {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({
+          city: document.getElementById("edit-city").value,
+          diet: document.getElementById("edit-diet").value,
+          address: document.getElementById("edit-address").value,
+          allergens: document.getElementById("edit-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
+          budget: Number(document.getElementById("edit-budget").value)
+        })
+      });
+      profile = await res.json();
+      localStorage.setItem("twg_profile", JSON.stringify(profile));
+      renderProfileBadge();
+      closeProfileModal();
+    }
+
+    function logout() {
+      if (orderStream) orderStream.close();
+      localStorage.clear();
+      location.reload();
+    }
+
+    function quickSend(text) {
+      document.getElementById("chat-input").value = text;
+      sendMessage(new Event("submit"));
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Voice recognition not supported in this browser.");
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.onresult = (e) => quickSend(e.results[0][0].transcript);
+      rec.start();
+    }
+
+    function summarizeToolResult(name, raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.error) return "blocked/error (" + parsed.error.slice(0, 45) + "...)";
+        if (Array.isArray(parsed)) return parsed.length + " results";
+        if (parsed.dishes) return parsed.dishes.length + " safe dishes";
+        if (parsed.confirmation_id) return "mandate " + parsed.confirmation_id + " (₹" + parsed.total_amount + ")";
+        if (parsed.order_id) return parsed.order_id + " → " + parsed.status;
+        if (parsed.items) return parsed.items.length + " items · ₹" + parsed.subtotal;
+      } catch (_) {}
+      return "done";
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      appendBubble(msg);
+
+      const container = document.getElementById("chat-messages");
+      const assistantWrap = document.createElement("div");
+      assistantWrap.className = "space-y-2";
+      const toolsBox = document.createElement("div");
+      toolsBox.className = "space-y-1";
+      const textBox = document.createElement("div");
+      textBox.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-wrap leading-relaxed";
+      textBox.textContent = "Thinking...";
+      assistantWrap.appendChild(toolsBox);
+      assistantWrap.appendChild(textBox);
+      container.appendChild(assistantWrap);
+      container.scrollTop = container.scrollHeight;
+
+      const res = await fetch("/api/chat/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ message: msg, history: chatHistory })
+      });
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let assistantReply = "";
+      let pendingPreview = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        for (const line of chunk.split("\n\n")) {
+          if (!line.startsWith("data: ")) continue;
+          const ev = JSON.parse(line.slice(6));
+          if (ev.type === "tool_call") {
+            const det = document.createElement("details");
+            det.className = "bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
+            det.innerHTML = '<summary class="cursor-pointer">⚡ <span class="tool-label">' + ev.name + ' → running...</span></summary><div class="mt-1 text-slate-400">Args: ' + JSON.stringify(ev.args) + '</div><pre class="mt-1 text-slate-300 overflow-x-auto"></pre>';
+            toolsBox.appendChild(det);
+          } else if (ev.type === "tool_result") {
+            const last = toolsBox.lastElementChild;
+            if (last) {
+              last.querySelector(".tool-label").textContent = ev.name + " → " + summarizeToolResult(ev.name, ev.result);
+              last.querySelector("pre").textContent = ev.result;
+            }
+            if (ev.name === "preview_order") {
+              try {
+                const p = JSON.parse(ev.result);
+                if (p.confirmation_id) pendingPreview = p;
+              } catch (_) {}
+            }
+          } else if (ev.type === "text") {
+            assistantReply = ev.content;
+            textBox.textContent = assistantReply;
+          }
+          container.scrollTop = container.scrollHeight;
+        }
+      }
+
+      if (pendingPreview) {
+        const card = document.createElement("div");
+        card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2";
+        card.innerHTML = '<div class="font-semibold text-emerald-300">🔐 Signed Order Mandate Ready (' + pendingPreview.confirmation_id + ')</div>' +
+          '<div class="text-slate-300">' + pendingPreview.restaurant_name + ' · Total: <b>₹' + pendingPreview.total_amount + '</b> · ETA ~' + pendingPreview.eta_minutes + 'm</div>' +
+          '<button type="button" onclick="quickSend(\'Yes, confirm order ' + pendingPreview.confirmation_id + '\')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg">✓ Confirm & Place Order</button>';
+        assistantWrap.appendChild(card);
+      }
+
+      chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: assistantReply });
+      refreshCart();
+    }
+
+    function appendBubble(text) {
+      const container = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "ml-auto max-w-lg bg-orange-500 text-white rounded-2xl px-4 py-2.5 text-sm";
+      div.textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function refreshCart() {
+      if (!token) return;
+      const res = await fetch("/api/cart", { headers: { "Authorization": "Bearer " + token } });
+      if (!res.ok) return;
+      const cart = await res.json();
+      const body = document.getElementById("cart-body");
+      document.getElementById("cart-eta").textContent = cart.eta_minutes ? "ETA ~" + cart.eta_minutes + " mins" : "";
 if (!cart.items || !cart.items.length) {
-body.innerHTML = <span class="text-slate-400">Your cart is empty.</span>;
+body.innerHTML = 'Your cart is empty.';
 } else {
-body.innerHTML = <div class="font-medium text-slate-200 mb-2">${cart.restaurant_name}</div> +
-cart.items.map(i => <div class="flex justify-between py-1 border-b border-slate-800/70"><span>${i.quantity}× ${i.name}</span><span>₹${i.line_total}</span></div>).join("") +
-<div class="flex justify-between font-bold text-white pt-2.5"><span>Subtotal</span><span>₹${cart.subtotal}</span></div>;
+body.innerHTML = '' + cart.restaurant_name + '' +
+cart.items.map(i => '' + i.quantity + '× ' + i.name + '₹' + i.line_total + '').join("") +
+'Subtotal₹' + cart.subtotal + '';
 }
 }
 function startOrderSSE() {
 if (orderStream) orderStream.close();
-orderStream = new EventSource(/api/orders/stream?token=${encodeURIComponent(token)});
+orderStream = new EventSource("/api/orders/stream?token=" + encodeURIComponent(token));
 orderStream.onmessage = (e) => {
 const orders = JSON.parse(e.data);
 const ob = document.getElementById("orders-body");
 if (!orders.length) {
-ob.innerHTML = <span class="text-slate-400">No orders placed yet.</span>;
+ob.innerHTML = 'No orders placed yet.';
 return;
 }
-ob.innerHTML = orders.map(o => <div class="border border-slate-800 rounded-xl p-3 bg-slate-950/60"> <div class="flex justify-between items-center mb-1"> <span class="font-mono text-xs text-slate-300">${o.id}</span> <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">${o.status}</span> </div> <div class="text-xs text-slate-400">${o.items_snapshot.map(x =>${x.quantity}× ${x.name}).join(", ")}</div> <div class="text-xs text-slate-300 mt-1">Total: ₹${o.total_amount} · ETA ${o.eta_minutes}m</div> </div> ).join("");
+ob.innerHTML = orders.map(o =>
+'' +
+'' +
+'' + o.id + '' +
+'' + o.status + '' +
+'' +
+'' + o.items_snapshot.map(x => x.quantity + '× ' + x.name).join(", ") + '' +
+'Total: ₹' + o.total_amount + ' · ETA ' + o.eta_minutes + 'm' +
+''
+).join("");
 };
 }
 if (token && profile) enterApp();
-

@@ -112,50 +112,37 @@
     </div>
   </div>
 
-    <script>
+  <script>
     let token = localStorage.getItem("twg_token") || "";
     let profile = JSON.parse(localStorage.getItem("twg_profile") || "null");
     let authMode = "signup";
     let chatHistory = [];
     let orderStream = null;
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById("signup-fields").classList.toggle("is-hidden", mode === "login");
-      document.getElementById("tab-signup").className = mode === "signup"
-        ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm"
-        : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
-      document.getElementById("tab-login").className = mode === "login"
-        ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm"
-        : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById("signup-fields").classList.toggle("is-hidden", m === "login");
+      document.getElementById("tab-signup").className = m === "signup" ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm" : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
+      document.getElementById("tab-login").className = m === "login" ? "flex-1 py-1.5 rounded-lg bg-orange-500 font-medium text-sm" : "flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-medium text-sm";
     }
 
     async function submitAuth() {
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
-      if (!email || !password) return alert("Please enter email and password.");
-      const body = authMode === "login"
-        ? { email, password }
-        : {
-            email,
-            password,
-            city: document.getElementById("auth-city").value,
-            diet: document.getElementById("auth-diet").value,
-            address: document.getElementById("auth-address").value,
-            allergens: document.getElementById("auth-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
-            budget: Number(document.getElementById("auth-budget").value) || 500
-          };
-      const res = await fetch("/api/auth/" + authMode, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
+      if (!email || !password) return alert("Enter email and password.");
+      const body = authMode === "login" ? { email, password } : {
+        email, password,
+        city: document.getElementById("auth-city").value,
+        diet: document.getElementById("auth-diet").value,
+        address: document.getElementById("auth-address").value,
+        allergens: document.getElementById("auth-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
+        budget: Number(document.getElementById("auth-budget").value) || 500
+      };
+      const res = await fetch("/api/auth/" + authMode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) return alert(data.detail || "Auth failed");
-      token = data.token;
-      profile = data.profile;
-      localStorage.setItem("twg_token", token);
-      localStorage.setItem("twg_profile", JSON.stringify(profile));
+      token = data.token; profile = data.profile;
+      localStorage.setItem("twg_token", token); localStorage.setItem("twg_profile", JSON.stringify(profile));
       enterApp();
     }
 
@@ -163,9 +150,7 @@
       document.getElementById("auth-screen").classList.add("is-hidden");
       document.getElementById("app-screen").classList.remove("is-hidden");
       document.getElementById("user-badge").classList.remove("is-hidden");
-      renderProfileBadge();
-      refreshCart();
-      startOrderSSE();
+      renderProfileBadge(); refreshCart(); startOrderSSE();
     }
 
     function renderProfileBadge() {
@@ -182,166 +167,86 @@
       document.getElementById("profile-modal").classList.remove("is-hidden");
     }
 
-    function closeProfileModal() {
-      document.getElementById("profile-modal").classList.add("is-hidden");
-    }
+    function closeProfileModal() { document.getElementById("profile-modal").classList.add("is-hidden"); }
 
     async function saveProfile() {
       const res = await fetch("/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        method: "PUT", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({
-          city: document.getElementById("edit-city").value,
-          diet: document.getElementById("edit-diet").value,
+          city: document.getElementById("edit-city").value, diet: document.getElementById("edit-diet").value,
           address: document.getElementById("edit-address").value,
           allergens: document.getElementById("edit-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
           budget: Number(document.getElementById("edit-budget").value)
         })
       });
-      profile = await res.json();
-      localStorage.setItem("twg_profile", JSON.stringify(profile));
-      renderProfileBadge();
-      closeProfileModal();
+      profile = await res.json(); localStorage.setItem("twg_profile", JSON.stringify(profile));
+      renderProfileBadge(); closeProfileModal();
     }
 
-    function logout() {
-      if (orderStream) orderStream.close();
-      localStorage.clear();
-      location.reload();
-    }
-
-    function quickSend(text) {
-      document.getElementById("chat-input").value = text;
-      sendMessage();
-    }
-
+    function logout() { if (orderStream) orderStream.close(); localStorage.clear(); location.reload(); }
+    function quickSend(t) { document.getElementById("chat-input").value = t; sendMessage(); }
     function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Voice recognition not supported in this browser.");
-      const rec = new SR();
-      rec.lang = "en-IN";
-      rec.onresult = (e) => quickSend(e.results[0][0].transcript);
-      rec.start();
+      if (!SR) return alert("Voice not supported.");
+      const r = new SR(); r.lang = "en-IN"; r.onresult = (e) => quickSend(e.results[0][0].transcript); r.start();
     }
 
     async function sendMessage() {
-      const input = document.getElementById("chat-input");
-      const msg = input.value.trim();
-      if (!msg) return;
-      input.value = "";
-      appendBubble(msg);
-
-      const container = document.getElementById("chat-messages");
-      const assistantWrap = document.createElement("div");
-      assistantWrap.className = "space-y-2";
-      const toolsBox = document.createElement("div");
-      toolsBox.className = "space-y-1";
-      const textBox = document.createElement("div");
-      textBox.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-wrap leading-relaxed";
-      textBox.textContent = "Thinking...";
-      assistantWrap.appendChild(toolsBox);
-      assistantWrap.appendChild(textBox);
-      container.appendChild(assistantWrap);
-      container.scrollTop = container.scrollHeight;
-
-      const res = await fetch("/api/chat/stream", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-        body: JSON.stringify({ message: msg, history: chatHistory })
-      });
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let assistantReply = "";
-      let pendingPreview = null;
-
+      const inp = document.getElementById("chat-input"); const msg = inp.value.trim(); if (!msg) return; inp.value = "";
+      const c = document.getElementById("chat-messages");
+      const u = document.createElement("div"); u.className = "ml-auto max-w-lg bg-orange-500 text-white rounded-2xl px-4 py-2.5 text-sm"; u.textContent = msg; c.appendChild(u);
+      const wrap = document.createElement("div"); wrap.className = "space-y-2";
+      const tb = document.createElement("div"); tb.className = "space-y-1";
+      const tx = document.createElement("div"); tx.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-wrap"; tx.textContent = "Thinking...";
+      wrap.append(tb, tx); c.appendChild(wrap); c.scrollTop = c.scrollHeight;
+      const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ message: msg, history: chatHistory }) });
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let reply = ""; let prev = null;
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value);
-        for (const line of chunk.split("\n\n")) {
+        const { done, value } = await reader.read(); if (done) break;
+        for (const line of dec.decode(value).split("\n\n")) {
           if (!line.startsWith("data: ")) continue;
           const ev = JSON.parse(line.slice(6));
           if (ev.type === "tool_call") {
-            const det = document.createElement("details");
-            det.className = "bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
-            det.innerHTML = "<summary class='cursor-pointer'>⚡ " + ev.name + "</summary><pre class='mt-1 text-slate-300 overflow-x-auto'>Args: " + JSON.stringify(ev.args) + "\n</pre>";
-            toolsBox.appendChild(det);
+            const d = document.createElement("details"); d.className = "bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
+            d.innerHTML = "<summary class='cursor-pointer'>⚡ " + ev.name + "</summary><pre class='mt-1 text-slate-300 overflow-x-auto'>Args: " + JSON.stringify(ev.args) + "\n</pre>"; tb.appendChild(d);
           } else if (ev.type === "tool_result") {
-            const last = toolsBox.lastElementChild && toolsBox.lastElementChild.querySelector("pre");
-            if (last) last.textContent += "Result: " + ev.result;
-            if (ev.name === "preview_order") {
-              try {
-                const p = JSON.parse(ev.result);
-                if (p.confirmation_id) pendingPreview = p;
-              } catch (_) {}
-            }
-          } else if (ev.type === "text") {
-            assistantReply = ev.content;
-            textBox.textContent = assistantReply;
-          }
-          container.scrollTop = container.scrollHeight;
+            const pre = tb.lastElementChild && tb.lastElementChild.querySelector("pre"); if (pre) pre.textContent += "Result: " + ev.result;
+            if (ev.name === "preview_order") { try { const p = JSON.parse(ev.result); if (p.confirmation_id) prev = p; } catch (_) {} }
+          } else if (ev.type === "text") { reply = ev.content; tx.textContent = reply; }
+          c.scrollTop = c.scrollHeight;
         }
       }
-
-      if (pendingPreview) {
-        const card = document.createElement("div");
-        card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2";
-        card.innerHTML = "<div class='font-semibold text-emerald-300'>🔐 Signed Mandate Ready (" + pendingPreview.confirmation_id + ")</div>" +
-          "<div class='text-slate-300'>" + pendingPreview.restaurant_name + " · Total: ₹" + pendingPreview.total_amount + " · ETA ~" + pendingPreview.eta_minutes + "m</div>" +
-          "<button type='button' onclick=\"quickSend('Yes, confirm order " + pendingPreview.confirmation_id + "')\" class='bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg'>✓ Confirm & Place Order</button>";
-        assistantWrap.appendChild(card);
+      if (prev) {
+        const card = document.createElement("div"); card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3 text-xs space-y-2";
+        card.innerHTML = "<div class='font-semibold text-emerald-300'>🔐 Mandate Ready (" + prev.confirmation_id + ") · ₹" + prev.total_amount + "</div>" +
+          "<button type='button' onclick=\"quickSend('Yes, confirm order " + prev.confirmation_id + "')\" class='bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg'>✓ Confirm & Place Order</button>";
+        wrap.appendChild(card);
       }
-
-      chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: assistantReply });
-      refreshCart();
-    }
-
-    function appendBubble(text) {
-      const container = document.getElementById("chat-messages");
-      const div = document.createElement("div");
-      div.className = "ml-auto max-w-lg bg-orange-500 text-white rounded-2xl px-4 py-2.5 text-sm";
-      div.textContent = text;
-      container.appendChild(div);
-      container.scrollTop = container.scrollHeight;
+      chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply }); refreshCart();
     }
 
     async function refreshCart() {
-      if (!token) return;
-      const res = await fetch("/api/cart", { headers: { "Authorization": "Bearer " + token } });
-      if (!res.ok) return;
-      const cart = await res.json();
-      const body = document.getElementById("cart-body");
-      document.getElementById("cart-eta").textContent = cart.eta_minutes ? "ETA ~" + cart.eta_minutes + " mins" : "";
-      if (!cart.items || !cart.items.length) {
-        body.innerHTML = "<span class='text-slate-400'>Your cart is empty.</span>";
-      } else {
-        body.innerHTML = "<div class='font-medium text-slate-200 mb-2'>" + cart.restaurant_name + "</div>" +
-          cart.items.map(i => "<div class='flex justify-between py-1 border-b border-slate-800/70'><span>" + i.quantity + "× " + i.name + "</span><span>₹" + i.line_total + "</span></div>").join("") +
-          "<div class='flex justify-between font-bold text-white pt-2.5'><span>Subtotal</span><span>₹" + cart.subtotal + "</span></div>";
-      }
+      const res = await fetch("/api/cart", { headers: { "Authorization": "Bearer " + token } }); if (!res.ok) return;
+      const cart = await res.json(); const b = document.getElementById("cart-body");
+      document.getElementById("cart-eta").textContent = cart.eta_minutes ? "ETA ~" + cart.eta_minutes + "m" : "";
+      b.innerHTML = (!cart.items || !cart.items.length) ? "Your cart is empty." :
+        "<div class='font-medium text-slate-200 mb-2'>" + cart.restaurant_name + "</div>" +
+        cart.items.map(i => "<div class='flex justify-between py-1 border-b border-slate-800'><span>" + i.quantity + "× " + i.name + "</span><span>₹" + i.line_total + "</span></div>").join("") +
+        "<div class='flex justify-between font-bold text-white pt-2'><span>Subtotal</span><span>₹" + cart.subtotal + "</span></div>";
     }
 
     function startOrderSSE() {
       if (orderStream) orderStream.close();
       orderStream = new EventSource("/api/orders/stream?token=" + encodeURIComponent(token));
       orderStream.onmessage = (e) => {
-        const orders = JSON.parse(e.data);
-const ob = document.getElementById("orders-body");
-if (!orders.length) {
-ob.innerHTML = "No orders placed yet.";
-return;
-}
-ob.innerHTML = orders.map(o =>
-"" +
-"" +
-"" + o.id + "" +
-"" + o.status + "" +
-"" +
-"" + o.items_snapshot.map(x => x.quantity + "× " + x.name).join(", ") + "" +
-"Total: ₹" + o.total_amount + " · ETA " + o.eta_minutes + "m" +
-""
-).join("");
-};
-}
-if (token && profile) enterApp();
+        const orders = JSON.parse(e.data); const ob = document.getElementById("orders-body");
+        ob.innerHTML = !orders.length ? "No orders placed yet." : orders.map(o =>
+          "<div class='border border-slate-800 rounded-xl p-3 bg-slate-950/60'><div class='flex justify-between mb-1'><span class='font-mono text-xs'>" + o.id + "</span><span class='text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-400'>" + o.status + "</span></div><div class='text-xs text-slate-400'>Total: ₹" + o.total_amount + " · ETA " + o.eta_minutes + "m</div></div>"
+        ).join("");
+      };
+    }
+
+    if (token && profile) enterApp();
+  </script>
+</body>
+</html>

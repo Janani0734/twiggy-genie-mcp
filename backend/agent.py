@@ -79,7 +79,7 @@ async def _run_agent_loop(
         temperature=0.2,
     )
 
-    for _step in range(4):
+    for _step in range(6):
         response = None
         last_err = None
         for model_name in GEMINI_MODELS:

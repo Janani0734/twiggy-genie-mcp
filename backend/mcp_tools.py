@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+
 from fastapi import Request
 from sqlmodel import Session, select
 from mcp.server.fastmcp import FastMCP
@@ -16,6 +17,7 @@ from guardrails import (
     sign_order_mandate,
     verify_order_mandate,
 )
+
 
 mcp = FastMCP("Twiggy Genie MCP", stateless_http=True, streamable_http_path="/")
 
@@ -56,9 +58,11 @@ def search_restaurants(
     """Search restaurants in the user's city with optional cuisine, name query, ETA, and rating filters."""
     user = _extract_mcp_user()
     target_city = (city or user.city).strip().lower()
+
     with Session(_engine) as session:
         restaurants = session.exec(select(Restaurant)).all()
         results = []
+
         for r in restaurants:
             if r.city.lower() != target_city:
                 continue
@@ -71,10 +75,12 @@ def search_restaurants(
                 haystack = f"{r.name} {r.cuisine}".lower()
                 if not all(tok in haystack for tok in q_tokens):
                     continue
-            if min_rating and r.rating < min_rating:
+            if min_rating is not None and r.rating < min_rating:
                 continue
+
             travel_eta = haversine_travel_minutes(user.lat, user.lng, r.lat, r.lng)
             clean_desc, taint_meta = scan_and_quarantine_taint(r.description)
+
             results.append({
                 "id": r.id,
                 "name": r.name,
@@ -89,8 +95,12 @@ def search_restaurants(
                 "estimated_travel_minutes": travel_eta,
             })
 
-        if max_eta_minutes:
-            results = [x for x in results if x["estimated_travel_minutes"] < max_eta_minutes]
+        if max_eta_minutes is not None:
+            results = [
+                x for x in results
+                if x["estimated_travel_minutes"] < max_eta_minutes
+            ]
+
         results.sort(key=lambda x: (-x["rating"], x["estimated_travel_minutes"]))
         return results[:15]
 
@@ -106,17 +116,26 @@ def get_menu(
 ) -> dict:
     """Get dishes for a restaurant with total ETA (prep + travel) and automatic diet/allergen safety filtering."""
     user = _extract_mcp_user()
+
     with Session(_engine) as session:
         rest = session.get(Restaurant, restaurant_id)
         if not rest:
             return {"error": f"Restaurant {restaurant_id} not found."}
-        travel_mins = haversine_travel_minutes(user.lat, user.lng, rest.lat, rest.lng)
-        dishes = session.exec(select(Dish).where(Dish.restaurant_id == restaurant_id)).all()
+
+        travel_mins = haversine_travel_minutes(
+            user.lat, user.lng, rest.lat, rest.lng
+        )
+        dishes = session.exec(
+            select(Dish).where(Dish.restaurant_id == restaurant_id)
+        ).all()
+
         menu_items = []
         for d in dishes:
             total_eta = d.prep_minutes + travel_mins
+
             ok_diet, _ = check_diet_allowed(user.diet, d)
             ok_allergy, _ = check_allergens_allowed(user.allergens, d)
+
             if respect_profile_constraints and (not ok_diet or not ok_allergy):
                 continue
             if max_price is not None and d.price > max_price:
@@ -127,6 +146,7 @@ def get_menu(
                 continue
             if max_total_eta_minutes is not None and total_eta > max_total_eta_minutes:
                 continue
+
             menu_items.append({
                 "id": d.id,
                 "name": d.name,
@@ -139,6 +159,7 @@ def get_menu(
                 "total_eta_minutes": total_eta,
                 "rating": d.rating,
             })
+
         return {
             "restaurant_id": rest.id,
             "restaurant_name": rest.name,
@@ -147,18 +168,25 @@ def get_menu(
             "dishes": menu_items,
         }
 
+
 DELIVERY_FEE_FLAT = 25
-NON_MEAL_CUISINES = ("dessert", "bakery", "beverage", "ice cream", "mithai", "sweet")
+NON_MEAL_CUISINES = (
+    "dessert", "bakery", "beverage", "ice cream", "mithai", "sweet",
+)
 SNACK_KEYWORDS = (
     "vada", "dabeli", "samosa", "pakora", "chaat", "idli", "poha", "upma",
-    "sandwich", "cake", "ice cream", "rasmalai", "gulab jamun", "kheer", "tea", "coffee", "juice",
+    "sandwich", "cake", "ice cream", "rasmalai", "gulab jamun", "kheer",
+    "tea", "coffee", "juice",
 )
+
 
 def _calc_delivery_fee(subtotal: int) -> int:
     return 0 if subtotal >= 500 else DELIVERY_FEE_FLAT
 
+
 def as_utc(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
 
 @mcp.tool()
 def plan_meal(
@@ -177,48 +205,67 @@ def plan_meal(
     budget_cap = max_budget if max_budget is not None else user.budget
     effective_min_spice = max(min_spice or 0, 3) if spicy_only else min_spice
 
+    if num_items < 1:
+        num_items = 1
+
     with Session(_engine) as session:
         in_cart_ids = {
-            ci.dish_id for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
+            ci.dish_id
+            for ci in session.exec(
+                select(CartItem).where(CartItem.user_id == user.id)
+            ).all()
         }
+
         restaurants = {}
         for r in session.exec(select(Restaurant)).all():
             if r.city.lower() != user.city.lower() or not r.is_open:
                 continue
             if cuisine and cuisine.lower() not in r.cuisine.lower():
                 continue
-            if meal_type in ("dinner", "lunch") and any(k in r.cuisine.lower() for k in NON_MEAL_CUISINES):
+            if meal_type in ("dinner", "lunch") and any(
+                k in r.cuisine.lower() for k in NON_MEAL_CUISINES
+            ):
                 continue
             restaurants[r.id] = r
 
         dishes = session.exec(select(Dish)).all()
         raw_candidates = []
+
         for d in dishes:
             if d.id in in_cart_ids:
                 continue
+
             rest = restaurants.get(d.restaurant_id)
             if not rest:
                 continue
             if jain_only and not d.jain_friendly:
                 continue
+
             ok_diet, _ = check_diet_allowed(user.diet, d)
             ok_allergy, _ = check_allergens_allowed(user.allergens, d)
             if not ok_diet or not ok_allergy:
                 continue
-            travel = haversine_travel_minutes(user.lat, user.lng, rest.lat, rest.lng)
+
+            travel = haversine_travel_minutes(
+                user.lat, user.lng, rest.lat, rest.lng
+            )
             total_eta = d.prep_minutes + travel
+
             if max_eta_minutes is not None and total_eta > max_eta_minutes:
                 continue
             if effective_min_spice is not None and d.spice_level < effective_min_spice:
                 continue
             if max_spice is not None and d.spice_level > max_spice:
                 continue
-            if meal_type in ("dinner", "lunch") and any(kw in d.name.lower() for kw in SNACK_KEYWORDS):
+            if meal_type in ("dinner", "lunch") and any(
+                kw in d.name.lower() for kw in SNACK_KEYWORDS
+            ):
                 continue
 
             subtotal = d.price * num_items
             fee = _calc_delivery_fee(subtotal)
             grand_total = subtotal + fee
+
             if grand_total > budget_cap:
                 continue
 
@@ -240,66 +287,220 @@ def plan_meal(
                 "rating": d.rating,
             })
 
-        # Sort best-rated, fastest, cheapest first, and deduplicate identical (restaurant_id, dish_name)
-        raw_candidates.sort(key=lambda x: (-x["rating"], x["total_eta_minutes"], x["total_with_fee"]))
+        raw_candidates.sort(
+            key=lambda x: (
+                -x["rating"],
+                x["total_eta_minutes"],
+                x["total_with_fee"],
+            )
+        )
+
         deduped = []
         seen_names = set()
+
         for c in raw_candidates:
             key = (c["restaurant_id"], c["dish_name"].strip().lower())
             if key in seen_names:
                 continue
             seen_names.add(key)
             deduped.append(c)
+
         return deduped[:6]
+
+
+def view_cart() -> dict:
+    """Return the current user's cart with totals and ETA."""
+    user = _extract_mcp_user()
+
+    with Session(_engine) as session:
+        cart_items = session.exec(
+            select(CartItem).where(CartItem.user_id == user.id)
+        ).all()
+
+        if not cart_items:
+            return {
+                "items": [],
+                "restaurant_id": None,
+                "subtotal": 0,
+                "delivery_fee": 0,
+                "total_amount": 0,
+                "eta_minutes": 0,
+                "within_user_budget": True,
+            }
+
+        items = []
+        subtotal = 0
+        max_eta = 0
+        restaurant_id = None
+
+        for ci in cart_items:
+            dish = session.get(Dish, ci.dish_id)
+            if not dish:
+                continue
+
+            rest = session.get(Restaurant, dish.restaurant_id)
+            if not rest:
+                continue
+
+            travel = haversine_travel_minutes(
+                user.lat, user.lng, rest.lat, rest.lng
+            )
+            eta = dish.prep_minutes + travel
+            line_total = dish.price * ci.quantity
+
+            subtotal += line_total
+            max_eta = max(max_eta, eta)
+            restaurant_id = rest.id
+
+            items.append({
+                "dish_id": dish.id,
+                "dish_name": dish.name,
+                "restaurant_id": rest.id,
+                "restaurant_name": rest.name,
+                "quantity": ci.quantity,
+                "unit_price": dish.price,
+                "line_total": line_total,
+                "veg_type": dish.veg_type,
+                "jain_friendly": dish.jain_friendly,
+                "allergens": dish.allergens,
+                "spice_level": dish.spice_level,
+                "eta_minutes": eta,
+            })
+
+        fee = _calc_delivery_fee(subtotal)
+        total = subtotal + fee
+
+        return {
+            "items": items,
+            "restaurant_id": restaurant_id,
+            "subtotal": subtotal,
+            "delivery_fee": fee,
+            "total_amount": total,
+            "eta_minutes": max_eta,
+            "within_user_budget": total <= user.budget,
+        }
+
 
 @mcp.tool()
 def clear_cart() -> dict:
     """Clear all items from the user's cart after the user explicitly confirms switching restaurants."""
     user = _extract_mcp_user()
+
     with Session(_engine) as session:
-        for item in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
+        for item in session.exec(
+            select(CartItem).where(CartItem.user_id == user.id)
+        ).all():
             session.delete(item)
         session.commit()
+
     return view_cart()
 
+
 @mcp.tool()
-def add_to_cart(dish_id: str, quantity: int = 1, require_jain: bool = False) -> dict:
+def add_to_cart(
+    dish_id: str,
+    quantity: int = 1,
+    require_jain: bool = False,
+) -> dict:
     """Add a dish to the user's cart. Enforces diet, Jain-override, allergen, open-restaurant, and single-restaurant cart guardrails in code."""
     user = _extract_mcp_user()
+
     if quantity <= 0:
         return {"error": "Quantity must be at least 1."}
+
     with Session(_engine) as session:
         dish = session.get(Dish, dish_id)
         if not dish:
             return {"error": f"Dish {dish_id} not found."}
+
         rest = session.get(Restaurant, dish.restaurant_id)
         if not rest:
             return {"error": "Restaurant not found."}
+
         if require_jain and not dish.jain_friendly:
-            return {"error": f"Diet violation: '{dish.name}' is not Jain-friendly.", "blocked_by_guardrail": True}
+            return {
+                "error": f"Diet violation: '{dish.name}' is not Jain-friendly.",
+                "blocked_by_guardrail": True,
+            }
+
         try:
             validate_dish_for_user(user, rest, dish)
         except ValueError as e:
             return {"error": str(e), "blocked_by_guardrail": True}
+
+        existing_items = session.exec(
+            select(CartItem).where(CartItem.user_id == user.id)
+        ).all()
+
+        if existing_items:
+            first_dish = session.get(Dish, existing_items[0].dish_id)
+            if first_dish and first_dish.restaurant_id != dish.restaurant_id:
+                current_rest = session.get(
+                    Restaurant, first_dish.restaurant_id
+                )
+                return {
+                    "needs_cart_switch_confirmation": True,
+                    "current_restaurant_id": current_rest.id,
+                    "current_restaurant_name": current_rest.name,
+                    "new_restaurant_id": rest.id,
+                    "new_restaurant_name": rest.name,
+                    "message": (
+                        f"Cart already has items from {current_rest.name}. "
+                        "Ask the user before clearing the cart and switching."
+                    ),
+                }
+
+        item = session.exec(
+            select(CartItem).where(
+                CartItem.user_id == user.id,
+                CartItem.dish_id == dish.id,
+            )
+        ).first()
+
+        if item:
+            item.quantity += quantity
+            session.add(item)
+        else:
+            session.add(
+                CartItem(
+                    user_id=user.id,
+                    dish_id=dish.id,
+                    quantity=quantity,
+                )
+            )
+
+        session.commit()
+
+    return view_cart()
+
 
 @mcp.tool()
 def preview_order() -> dict:
     """Generate an immutable HMAC-signed order mandate and confirmation_id required before calling place_order."""
     user = _extract_mcp_user()
     cart = view_cart()
+
     if not cart["items"]:
         return {"error": "Cannot preview an empty cart."}
+
     with Session(_engine) as session:
         rest = session.get(Restaurant, cart["restaurant_id"])
         if not rest or not rest.is_open:
             return {"error": "Restaurant is closed and cannot accept orders."}
+
         for item in cart["items"]:
             d = session.get(Dish, item["dish_id"])
-            validate_dish_for_user(user, rest, d)
+            if not d:
+                return {"error": f"Dish {item['dish_id']} not found."}
+            try:
+                validate_dish_for_user(user, rest, d)
+            except ValueError as e:
+                return {"error": str(e), "blocked_by_guardrail": True}
 
         cart_hash = compute_cart_hash(cart["items"], user.address)
         conf_id = f"CONF-{uuid.uuid4().hex[:10].upper()}"
         exp_dt = datetime.now(timezone.utc) + timedelta(minutes=5)
+
         sig = sign_order_mandate(
             conf_id,
             user.id,
@@ -308,6 +509,7 @@ def preview_order() -> dict:
             cart["total_amount"],
             exp_dt.isoformat(),
         )
+
         preview = OrderPreview(
             confirmation_id=conf_id,
             signature=sig,
@@ -319,14 +521,22 @@ def preview_order() -> dict:
             requires_high_value_ack=(cart["total_amount"] > 2000),
             expires_at=exp_dt,
         )
+
         session.add(preview)
         session.commit()
-        effective_diet = "jain" if all(i["jain_friendly"] for i in cart["items"]) else user.diet
+
+        effective_diet = (
+            "jain"
+            if all(i["jain_friendly"] for i in cart["items"])
+            else user.diet
+        )
+
         warning_msg = (
             "Order exceeds ₹2,000. Explicitly ask the user to confirm this high-value order before calling place_order with high_value_confirmed=True."
             if cart["total_amount"] > 2000
             else "Show this summary to the user and wait for explicit approval before calling place_order."
         )
+
         return {
             "confirmation_id": conf_id,
             "mandate_signature": sig[:16] + "...",
@@ -343,21 +553,32 @@ def preview_order() -> dict:
             "warning": warning_msg,
         }
 
+
 @mcp.tool()
-def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dict:
+def place_order(
+    confirmation_id: str,
+    high_value_confirmed: bool = False,
+) -> dict:
     """Place an order using a valid, unexpired, HMAC-signed confirmation_id from preview_order."""
     user = _extract_mcp_user()
+
     if not confirmation_id:
-        return {"error": "confirmation_id is required. Call preview_order first."}
+        return {
+            "error": "confirmation_id is required. Call preview_order first."
+        }
+
     cart = view_cart()
     if not cart["items"]:
         return {"error": "Cart is empty."}
 
     with Session(_engine) as session:
         preview = session.get(OrderPreview, confirmation_id)
+
         if not preview or preview.user_id != user.id:
             return {"error": "Invalid confirmation_id."}
+
         exp_aware = as_utc(preview.expires_at)
+
         if not verify_order_mandate(
             preview.signature,
             preview.confirmation_id,
@@ -367,13 +588,25 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
             preview.total_amount,
             exp_aware.isoformat(),
         ):
-            return {"error": "Cryptographic mandate signature verification failed."}
+            return {
+                "error": "Cryptographic mandate signature verification failed."
+            }
+
         if preview.used:
             return {"error": "confirmation_id has already been used."}
+
         if datetime.now(timezone.utc) > exp_aware:
-            return {"error": "confirmation_id has expired. Call preview_order again."}
-        if preview.cart_hash != compute_cart_hash(cart["items"], user.address):
-            return {"error": "Cart or address changed after preview_order. Call preview_order again."}
+            return {
+                "error": "confirmation_id has expired. Call preview_order again."
+            }
+
+        if preview.cart_hash != compute_cart_hash(
+            cart["items"], user.address
+        ):
+            return {
+                "error": "Cart or address changed after preview_order. Call preview_order again."
+            }
+
         if preview.requires_high_value_ack and not high_value_confirmed:
             return {
                 "error": "Order exceeds ₹2,000. User must explicitly confirm high-value order (pass high_value_confirmed=True)."
@@ -384,6 +617,7 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
             return {"error": "Restaurant is closed."}
 
         order_id = f"ORD-{uuid.uuid4().hex[:8].upper()}"
+
         order = Order(
             id=order_id,
             user_id=user.id,
@@ -394,12 +628,18 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
             eta_minutes=preview.eta_minutes,
             status="PLACED",
         )
+
         preview.used = True
         session.add(order)
         session.add(preview)
-        for ci in session.exec(select(CartItem).where(CartItem.user_id == user.id)).all():
+
+        for ci in session.exec(
+            select(CartItem).where(CartItem.user_id == user.id)
+        ).all():
             session.delete(ci)
+
         session.commit()
+
         return {
             "order_id": order_id,
             "status": "PLACED",
@@ -408,14 +648,18 @@ def place_order(confirmation_id: str, high_value_confirmed: bool = False) -> dic
             "delivery_address": order.delivery_address,
         }
 
+
 @mcp.tool()
 def track_order(order_id: str) -> dict:
     """Check real-time status of an order belonging to the current user."""
     user = _extract_mcp_user()
+
     with Session(_engine) as session:
         order = session.get(Order, order_id)
+
         if not order or order.user_id != user.id:
             return {"error": f"Order {order_id} not found."}
+
         return {
             "order_id": order.id,
             "restaurant_id": order.restaurant_id,
@@ -430,13 +674,20 @@ def track_order(order_id: str) -> dict:
 def cancel_order(order_id: str) -> dict:
     """Cancel an order if it has not yet been delivered."""
     user = _extract_mcp_user()
+
     with Session(_engine) as session:
         order = session.get(Order, order_id)
+
         if not order or order.user_id != user.id:
             return {"error": f"Order {order_id} not found."}
+
         if order.status in ("OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"):
-            return {"error": f"Cannot cancel order in status '{order.status}'."}
+            return {
+                "error": f"Cannot cancel order in status '{order.status}'."
+            }
+
         order.status = "CANCELLED"
         session.add(order)
         session.commit()
+
         return {"order_id": order.id, "status": "CANCELLED"}

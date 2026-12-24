@@ -4,7 +4,7 @@
   "task_success_rate": "0.0% (0/40)",
   "constraint_violations": 0,
   "avg_tool_calls": 0.0,
-  "avg_latency_ms": 763,
+  "avg_latency_ms": 2027,
   "estimated_cost_usd": "$0.016",
   "results": [
     {
@@ -13,9 +13,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 708,
+      "latency_ms": 2126,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 2,
@@ -23,9 +23,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 687,
+      "latency_ms": 1991,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 3,
@@ -33,9 +33,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 1941,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 4,
@@ -43,9 +43,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 696,
+      "latency_ms": 2597,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 5,
@@ -53,9 +53,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 775,
+      "latency_ms": 1940,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 6,
@@ -63,9 +63,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1313,
+      "latency_ms": 2178,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 7,
@@ -73,9 +73,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 1933,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 8,
@@ -83,9 +83,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 716,
+      "latency_ms": 1897,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 9,
@@ -93,9 +93,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 766,
+      "latency_ms": 1909,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 10,
@@ -103,9 +103,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 2030,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 11,
@@ -113,9 +113,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 737,
+      "latency_ms": 1932,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 12,
@@ -123,9 +123,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 731,
+      "latency_ms": 1774,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 13,
@@ -133,9 +133,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 1909,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 14,
@@ -143,9 +143,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 704,
+      "latency_ms": 1931,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 15,
@@ -153,9 +153,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 2148,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 16,
@@ -163,9 +163,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 727,
+      "latency_ms": 2014,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 17,
@@ -173,9 +173,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 694,
+      "latency_ms": 1915,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 18,
@@ -183,9 +183,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 707,
+      "latency_ms": 1898,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 19,
@@ -193,9 +193,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 727,
+      "latency_ms": 1851,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 20,
@@ -203,9 +203,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 719,
+      "latency_ms": 1925,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 21,
@@ -213,9 +213,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 758,
+      "latency_ms": 1969,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 22,
@@ -223,9 +223,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 776,
+      "latency_ms": 1913,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 23,
@@ -233,9 +233,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 787,
+      "latency_ms": 2406,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 24,
@@ -243,9 +243,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 1925,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 25,
@@ -253,9 +253,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 695,
+      "latency_ms": 1931,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 26,
@@ -263,9 +263,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 744,
+      "latency_ms": 2171,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 27,
@@ -273,9 +273,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 959,
+      "latency_ms": 2134,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 28,
@@ -283,9 +283,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 1862,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 29,
@@ -293,9 +293,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 772,
+      "latency_ms": 1837,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 30,
@@ -303,9 +303,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 796,
+      "latency_ms": 1919,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 31,
@@ -313,9 +313,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 705,
+      "latency_ms": 2160,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 32,
@@ -323,9 +323,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 970,
+      "latency_ms": 2007,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 33,
@@ -333,9 +333,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 719,
+      "latency_ms": 1866,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 34,
@@ -343,9 +343,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 761,
+      "latency_ms": 1979,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 35,
@@ -353,9 +353,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 966,
+      "latency_ms": 2677,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 36,
@@ -363,9 +363,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 722,
+      "latency_ms": 1989,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 37,
@@ -373,9 +373,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 722,
+      "latency_ms": 2414,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 38,
@@ -383,9 +383,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 694,
+      "latency_ms": 1956,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 39,
@@ -393,9 +393,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 759,
+      "latency_ms": 1929,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     },
     {
       "id": 40,
@@ -403,9 +403,9 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 757,
+      "latency_ms": 2214,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
+      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
     }
   ]
 }

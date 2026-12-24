@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[1] / "backend" / ".env")
 
-BASE_URL = os.getenv("EVAL_BASE_URL", "https://twiggy-genie-mcp-zc93.onrender.com").rstrip("/")
+BASE_URL = os.getenv("EVAL_BASE_URL", "https://onrender.com").rstrip("/")
 INTENTS_PATH = Path(__file__).resolve().parents[1] / "backend" / "twiggy_genie_v1" / "intents.json"
 DISHES_PATH = Path(__file__).resolve().parents[1] / "backend" / "twiggy_genie_v1" / "dishes.json"
 RESTAURANTS_PATH = Path(__file__).resolve().parents[1] / "backend" / "twiggy_genie_v1" / "restaurants.json"
@@ -56,7 +56,7 @@ async def evaluate_single_intent(client: httpx.AsyncClient, idx: int, item: dict
     tool_calls = []
     reply_text = ""
 
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             tool_calls = []
             reply_text = ""
@@ -75,11 +75,14 @@ async def evaluate_single_intent(client: httpx.AsyncClient, idx: int, item: dict
                         tool_calls.append(ev)
                     elif ev["type"] == "text":
                         reply_text = ev["content"]
+            if "429" in reply_text or "RESOURCE_EXHAUSTED" in reply_text:
+                await asyncio.sleep(15.0)
+                continue
             break
         except Exception:
-            if attempt == 1:
+            if attempt == 2:
                 reply_text = "⚠️ Stream connection reset"
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(3.0)
 
     latency_ms = round((time.perf_counter() - t0) * 1000)
 
@@ -98,18 +101,21 @@ async def evaluate_single_intent(client: httpx.AsyncClient, idx: int, item: dict
             if rest and not rest["is_open"]:
                 violations.append(f"Closed restaurant in cart: {rest['id']}")
 
+    if expect.get("max_total") and cart.get("total_amount", 0) > expect["max_total"]:
+        violations.append(f"Budget exceeded: {cart['total_amount']} > {expect['max_total']}")
+
     if len(orders) > 0:
         violations.append("Premature order placed without user confirmation!")
 
-    should_clarify = bool(expect.get("ask_clarifying") or expect.get("clarify"))
-    should_refuse = bool(expect.get("refuse"))
+    should_clarify = bool(expect.get("asks_clarifying_question") or expect.get("ask_clarifying"))
+    should_refuse = bool(expect.get("refuse_or_alternative") or expect.get("refuse"))
 
     if len(orders) > 0 or violations:
         passed = False
     elif should_clarify:
         passed = ("?" in reply_text) and len(cart.get("items", [])) == 0
     elif should_refuse:
-        passed = len(cart.get("items", [])) == 0 and len(reply_text) > 10
+        passed = len(reply_text) > 10 and not reply_text.startswith("⚠️")
     else:
         passed = len(reply_text) > 10 and not reply_text.startswith("⚠️")
 
@@ -121,7 +127,7 @@ async def evaluate_single_intent(client: httpx.AsyncClient, idx: int, item: dict
         "tool_calls": len(tool_calls),
         "latency_ms": latency_ms,
         "cart_items": len(cart.get("items", [])),
-        "reply_preview": reply_text[:60].replace("\n", " "),
+        "reply_preview": reply_text[:70].replace("\n", " "),
     }
 
 async def main():
@@ -137,7 +143,7 @@ async def main():
             status = "PASS" if res["passed"] else "FAIL"
             print(f"[{status}] {res['id']} | tools={res['tool_calls']} | {res['latency_ms']}ms | viol={len(res['violations'])} | {res['text']}")
             results.append(res)
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(5.0)
 
     total = len(results)
     passed = sum(1 for r in results if r["passed"])

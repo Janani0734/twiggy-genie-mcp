@@ -23,7 +23,7 @@ def detect_response_language(text: str) -> str:
         return "HINGLISH (User wrote in Hinglish; reply naturally in Hinglish)"
     return "ENGLISH ONLY (User wrote in English; reply strictly in English, zero Hindi/Hinglish words)"
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
 SYSTEM_PROMPT = """You are Twiggy Genie, an AI food ordering assistant.
 
@@ -62,7 +62,93 @@ except ImportError:
     from mcp.client.streamable_http import streamablehttp_client as _streamable_client
     _USE_HTTPX = False
 
-async def _run_agent_loop(mcp_session: ClientSession, client: genai.Client, contents: list, start_time: float):
+async def _run_groq_loop(
+    mcp_session: ClientSession,
+    tools_list: list,
+    user_message: str,
+    context_header: str,
+    history: list[dict],
+    start_time: float,
+):
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not groq_key:
+        raise RuntimeError("Gemini rate limit exceeded (429) and GROQ_API_KEY is not set.")
+
+    openai_tools = []
+    for t in tools_list:
+        schema = dict(t.inputSchema or {"type": "object", "properties": {}})
+        schema.pop("$schema", None)
+        schema.pop("title", None)
+        openai_tools.append({
+            "type": "function",
+            "function": {
+                "name": t.name,
+                "description": t.description or "",
+                "parameters": schema,
+            },
+        })
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for m in history[-10:]:
+        messages.append({"role": m["role"], "content": m["content"]})
+    messages.append({"role": "user", "content": context_header + "\nUser: " + user_message})
+
+    tool_calls_count = 0
+    preview_done = False
+
+    async with httpx.AsyncClient(timeout=45.0) as http_cli:
+        for step in range(6):
+            disable_tools = preview_done or (step == 5)
+            payload = {
+                "model": "llama-3.3-70b-versatile",
+                "messages": messages,
+                "temperature": 0.2,
+            }
+            if not disable_tools and openai_tools:
+                payload["tools"] = openai_tools
+                payload["tool_choice"] = "auto"
+
+            r = await http_cli.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                json=payload,
+            )
+            r.raise_for_status()
+            msg = r.json()["choices"][0]["message"]
+            messages.append(msg)
+
+            tcalls = msg.get("tool_calls") or []
+            if not tcalls:
+                yield f"data: {json.dumps({'type': 'text', 'content': msg.get('content') or ''})}\n\n"
+                break
+
+            for tc in tcalls:
+                tool_calls_count += 1
+                fn_name = tc["function"]["name"]
+                args = json.loads(tc["function"].get("arguments") or "{}")
+                yield f"data: {json.dumps({'type': 'tool_call', 'name': fn_name, 'args': args})}\n\n"
+
+                res = await mcp_session.call_tool(fn_name, arguments=args)
+                raw_out = res.content[0].text if res.content else "{}"
+                yield f"data: {json.dumps({'type': 'tool_result', 'name': fn_name, 'result': raw_out})}\n\n"
+
+                if fn_name == "preview_order" and "confirmation_id" in raw_out:
+                    preview_done = True
+
+                messages.append({"role": "tool", "tool_call_id": tc["id"], "content": raw_out})
+
+    latency_ms = round((time.perf_counter() - start_time) * 1000)
+    yield f"data: {json.dumps({'type': 'done', 'tool_calls': tool_calls_count, 'latency_ms': latency_ms})}\n\n"
+
+async def _run_agent_loop(
+    mcp_session: ClientSession,
+    client: genai.Client,
+    contents: list,
+    user_message: str,
+    context_header: str,
+    history: list[dict],
+    start_time: float,
+):
     await mcp_session.initialize()
     tools_resp = await mcp_session.list_tools()
     gemini_tools = [types.Tool(function_declarations=[_mcp_tool_to_gemini_decl(t) for t in tools_resp.tools])]
@@ -89,8 +175,15 @@ async def _run_agent_loop(mcp_session: ClientSession, client: genai.Client, cont
                 break
             except Exception as e:
                 last_err = e
-                await asyncio.sleep(0.5)
+                await asyncio.sleep(0.3)
+
         if response is None:
+            if tool_calls_count == 0 and os.getenv("GROQ_API_KEY", "").strip():
+                async for chunk in _run_groq_loop(
+                    mcp_session, tools_resp.tools, user_message, context_header, history, start_time
+                ):
+                    yield chunk
+                return
             raise last_err
 
         candidate = response.candidates[0]
@@ -175,12 +268,16 @@ async def run_genie_turn(
             async with httpx.AsyncClient(headers=headers, timeout=60.0, follow_redirects=True) as http_client:
                 async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
                     async with ClientSession(read_stream, write_stream) as mcp_session:
-                        async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
+                        async for chunk in _run_agent_loop(
+                            mcp_session, client, contents, user_message, context_header, history, start_time
+                        ):
                             yield chunk
         else:
             async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
                 async with ClientSession(read_stream, write_stream) as mcp_session:
-                    async for chunk in _run_agent_loop(mcp_session, client, contents, start_time):
+                    async for chunk in _run_agent_loop(
+                        mcp_session, client, contents, user_message, context_header, history, start_time
+                    ):
                         yield chunk
     except Exception as exc:
         while hasattr(exc, "exceptions") and exc.exceptions:

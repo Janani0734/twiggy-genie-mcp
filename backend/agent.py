@@ -74,11 +74,12 @@ async def _run_agent_loop(
     tools_resp = await mcp_session.list_tools()
     gemini_tools = [types.Tool(function_declarations=[_mcp_tool_to_gemini_decl(t) for t in tools_resp.tools])]
 
+    disable_tools = preview_succeeded or (_step == 5)
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        tools=gemini_tools,
-        temperature=0.2,
-    )
+         system_instruction=SYSTEM_PROMPT,
+         tools=None if disable_tools else gemini_tools,
+         temperature=0.2,
+     )
 
     preview_succeeded = False
 

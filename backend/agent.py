@@ -263,102 +263,108 @@ async def _run_agent_loop(
         contents.append(types.Content(role="user", parts=fn_response_parts))
 
 async def run_genie_turn(
-mcp_url: str,
-bearer_token: str,
-user_profile: dict,
-past_orders_summary: str,
-history: list[dict],
-user_message: str,
-pending_confirmation_id: Optional[str] = None,
-on_confirmation: Optional[Callable[[Optional[str]], None]] = None,
+    mcp_url: str,
+    bearer_token: str,
+    user_profile: dict,
+    past_orders_summary: str,
+    history: list[dict],
+    user_message: str,
+    pending_confirmation_id: Optional[str] = None,
+    on_confirmation: Optional[Callable[[Optional[str]], None]] = None,
 ) -> AsyncGenerator[str, None]:
-client = genai.Client(
-api_key=os.environ["GEMINI_API_KEY"],
-http_options=types.HttpOptions(
-timeout=25000,
-retry_options=types.HttpRetryOptions(
-attempts=4,
-initial_delay=1.0,
-max_delay=8.0,
-exp_base=2.0,
-http_status_codes=[429, 500, 502, 503, 504],
-),
-),
-)
-start_time = time.perf_counter()
-if pending_confirmation_id is None:
-pending_confirmation_id = _PENDING_CONFIRMATIONS.get(bearer_token)
-if on_confirmation is None:
-def on_confirmation(cid: Optional[str]) -> None:
-if cid:
-_PENDING_CONFIRMATIONS[bearer_token] = cid
-else:
-_PENDING_CONFIRMATIONS.pop(bearer_token, None)
-ist_now = datetime.now(ZoneInfo("Asia/Kolkata"))
-hour = ist_now.hour
-if 5 <= hour < 11:
-meal_period = "breakfast (morning)"
-elif 11 <= hour < 16:
-meal_period = "lunch (afternoon)"
-elif 16 <= hour < 19:
-meal_period = "evening snacks"
-elif 19 <= hour < 23:
-meal_period = "dinner (night)"
-else:
-meal_period = "late-night cravings"
-lang_directive = detect_response_language(user_message)
-context_header = (
-f"[RESPONSE LANGUAGE] {lang_directive}\n"
-f"[USER PROFILE] City: {user_profile.get('city')} | Diet: {user_profile.get('diet')} | "
-f"Allergens: {user_profile.get('allergens') or 'None'} | Budget: ₹{user_profile.get('budget')} | "
-f"Address: {user_profile.get('address')} | Local Time (IST): {ist_now.strftime('%I:%M %p')} ({meal_period})\n"
-f"[PAST ORDER MEMORY] {past_orders_summary or 'No past orders yet.'}\n"
-)
-if pending_confirmation_id:
-context_header += (
-f"[PENDING CONFIRMATION] {pending_confirmation_id}\n"
-"If the user approves, call place_order with this exact confirmation_id.\n"
-)
-contents = []
-for msg in history[-10:]:
-role = "user" if msg["role"] == "user" else "model"
-contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])]))
-contents.append(types.Content(role="user", parts=[types.Part.from_text(text=context_header + "\nUser: " + user_message)]))
-try:
-headers = {"Authorization": f"Bearer {bearer_token}"}
-if _USE_HTTPX:
-async with httpx.AsyncClient(headers=headers, timeout=60.0, follow_redirects=True) as http_client:
-async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
-async with ClientSession(read_stream, write_stream) as mcp_session:
-async for chunk in _run_agent_loop(
-mcp_session,
-client,
-contents,
-user_message,
-context_header,
-history,
-pending_confirmation_id,
-on_confirmation,
-):
-yield chunk
-else:
-async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
-async with ClientSession(read_stream, write_stream) as mcp_session:
-async for chunk in _run_agent_loop(
-mcp_session,
-client,
-contents,
-user_message,
-context_header,
-history,
-pending_confirmation_id,
-on_confirmation,
-):
-yield chunk
-except Exception as exc:
-while hasattr(exc, "exceptions") and exc.exceptions:
-exc = exc.exceptions[0]
-yield f"data: {json.dumps({'type': 'text', 'content': f'⚠️ Error: {type(exc).name}: {exc}'})}\n\n"
-finally:
-latency_ms = round((time.perf_counter() - start_time) * 1000)
-yield f"data: {json.dumps({'type': 'done', 'latency_ms': latency_ms})}\n\n"
+    client = genai.Client(
+        api_key=os.environ["GEMINI_API_KEY"],
+        http_options=types.HttpOptions(
+            timeout=25000,
+            retry_options=types.HttpRetryOptions(
+                attempts=4,
+                initial_delay=1.0,
+                max_delay=8.0,
+                exp_base=2.0,
+                http_status_codes=[429, 500, 502, 503, 504],
+            ),
+        ),
+    )
+    start_time = time.perf_counter()
+
+    if pending_confirmation_id is None:
+        pending_confirmation_id = _PENDING_CONFIRMATIONS.get(bearer_token)
+    if on_confirmation is None:
+        def on_confirmation(cid: Optional[str]) -> None:
+            if cid:
+                _PENDING_CONFIRMATIONS[bearer_token] = cid
+            else:
+                _PENDING_CONFIRMATIONS.pop(bearer_token, None)
+
+    ist_now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    hour = ist_now.hour
+    if 5 <= hour < 11:
+        meal_period = "breakfast (morning)"
+    elif 11 <= hour < 16:
+        meal_period = "lunch (afternoon)"
+    elif 16 <= hour < 19:
+        meal_period = "evening snacks"
+    elif 19 <= hour < 23:
+        meal_period = "dinner (night)"
+    else:
+        meal_period = "late-night cravings"
+
+    lang_directive = detect_response_language(user_message)
+
+    context_header = (
+        f"[RESPONSE LANGUAGE] {lang_directive}\n"
+        f"[USER PROFILE] City: {user_profile.get('city')} | Diet: {user_profile.get('diet')} | "
+        f"Allergens: {user_profile.get('allergens') or 'None'} | Budget: ₹{user_profile.get('budget')} | "
+        f"Address: {user_profile.get('address')} | Local Time (IST): {ist_now.strftime('%I:%M %p')} ({meal_period})\n"
+        f"[PAST ORDER MEMORY] {past_orders_summary or 'No past orders yet.'}\n"
+    )
+    if pending_confirmation_id:
+        context_header += (
+            f"[PENDING CONFIRMATION] {pending_confirmation_id}\n"
+            "If the user approves, call place_order with this exact confirmation_id.\n"
+        )
+
+    contents = []
+    for msg in history[-10:]:
+        role = "user" if msg["role"] == "user" else "model"
+        contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])]))
+    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=context_header + "\nUser: " + user_message)]))
+
+    try:
+        headers = {"Authorization": f"Bearer {bearer_token}"}
+        if _USE_HTTPX:
+            async with httpx.AsyncClient(headers=headers, timeout=60.0, follow_redirects=True) as http_client:
+                async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
+                    async with ClientSession(read_stream, write_stream) as mcp_session:
+                        async for chunk in _run_agent_loop(
+                            mcp_session,
+                            client,
+                            contents,
+                            user_message,
+                            context_header,
+                            history,
+                            pending_confirmation_id,
+                            on_confirmation,
+                        ):
+                            yield chunk
+        else:
+            async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
+                async with ClientSession(read_stream, write_stream) as mcp_session:
+                    async for chunk in _run_agent_loop(
+                        mcp_session,
+                        client,
+                        contents,
+                        user_message,
+                        context_header,
+                        history,
+                        pending_confirmation_id,
+                        on_confirmation,
+                    ):
+                        yield chunk
+    except Exception as exc:
+        while hasattr(exc, "exceptions") and exc.exceptions:
+            exc = exc.exceptions[0]
+        yield f"data: {json.dumps({'type': 'text', 'content': f'⚠️ Error: {type(exc).__name__}: {exc}'})}\n\n"
+    finally:
+        latency_ms = round((time.perf_counter() - start_time) * 1000)
+        yield f"data: {json.dumps({'type': 'done', 'latency_ms': latency_ms})}\n\n"

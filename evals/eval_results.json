@@ -4,7 +4,7 @@
   "task_success_rate": "0.0% (0/40)",
   "constraint_violations": 0,
   "avg_tool_calls": 0.0,
-  "avg_latency_ms": 778,
+  "avg_latency_ms": 763,
   "estimated_cost_usd": "$0.016",
   "results": [
     {
@@ -13,7 +13,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1925,
+      "latency_ms": 708,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -23,7 +23,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 753,
+      "latency_ms": 687,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -33,7 +33,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 669,
+      "latency_ms": 724,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -43,7 +43,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 655,
+      "latency_ms": 696,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -53,7 +53,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 958,
+      "latency_ms": 775,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -63,7 +63,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 699,
+      "latency_ms": 1313,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -73,7 +73,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 734,
+      "latency_ms": 723,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -83,7 +83,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 688,
+      "latency_ms": 716,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -93,7 +93,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 715,
+      "latency_ms": 766,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -103,7 +103,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 700,
+      "latency_ms": 723,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -113,7 +113,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 595,
+      "latency_ms": 737,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -123,7 +123,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 623,
+      "latency_ms": 731,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -133,7 +133,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 664,
+      "latency_ms": 724,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -143,7 +143,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 547,
+      "latency_ms": 704,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -153,7 +153,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1642,
+      "latency_ms": 723,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -163,7 +163,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 720,
+      "latency_ms": 727,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -173,7 +173,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 694,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -183,7 +183,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 794,
+      "latency_ms": 707,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -193,7 +193,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 631,
+      "latency_ms": 727,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -203,7 +203,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 749,
+      "latency_ms": 719,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -213,7 +213,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 754,
+      "latency_ms": 758,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -223,7 +223,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 953,
+      "latency_ms": 776,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -233,7 +233,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 787,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -243,7 +243,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 719,
+      "latency_ms": 724,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -253,7 +253,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 783,
+      "latency_ms": 695,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -263,7 +263,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 769,
+      "latency_ms": 744,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -273,7 +273,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 720,
+      "latency_ms": 959,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -283,7 +283,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 724,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -293,7 +293,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 946,
+      "latency_ms": 772,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -303,7 +303,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 719,
+      "latency_ms": 796,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -323,7 +323,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 731,
+      "latency_ms": 970,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -333,7 +333,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 745,
+      "latency_ms": 719,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -343,7 +343,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 738,
+      "latency_ms": 761,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -353,7 +353,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 724,
+      "latency_ms": 966,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -363,7 +363,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 586,
+      "latency_ms": 722,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -373,7 +373,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 730,
+      "latency_ms": 722,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -383,7 +383,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 694,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -393,7 +393,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 723,
+      "latency_ms": 759,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
@@ -403,7 +403,7 @@
       "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 707,
+      "latency_ms": 757,
       "cart_items": 0,
       "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     }

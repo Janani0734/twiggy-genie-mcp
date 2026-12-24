@@ -226,36 +226,42 @@ async def _run_agent_loop(
         contents.append(candidate.content)
 
         parts = getattr(candidate.content, "parts", None) or []
-fn_calls = [p.function_call for p in parts if getattr(p, "function_call", None)]
-if not fn_calls:
-final_text = "".join(p.text for p in parts if getattr(p, "text", None))
-yield f"data: {json.dumps({'type': 'text', 'content': final_text})}\n\n"
-break
-fn_response_parts = []
-for fc in fn_calls:
-tool_calls_count += 1
-args = dict(fc.args or {})
-if fc.name == "place_order" and pending_confirmation_id and not args.get("confirmation_id"):
-args["confirmation_id"] = pending_confirmation_id
-yield f"data: {json.dumps({'type': 'tool_call', 'name': fc.name, 'args': args})}\n\n"
-res = await mcp_session.call_tool(fc.name, arguments=args)
-raw_out = _extract_mcp_text(res)
-parsed = _safe_json_dict(raw_out)
-yield f"data: {json.dumps({'type': 'tool_result', 'name': fc.name, 'result': raw_out})}\n\n"
-if fc.name == "preview_order" and parsed.get("confirmation_id") and not parsed.get("error"):
-preview_done = True
-pending_confirmation_id = parsed["confirmation_id"]
-on_confirmation(pending_confirmation_id)
-elif fc.name == "place_order" and parsed.get("order_id"):
-pending_confirmation_id = None
-on_confirmation(None)
-fn_response_parts.append(
-types.Part.from_function_response(
-name=fc.name,
-response={"result": raw_out},
-)
-)
-contents.append(types.Content(role="user", parts=fn_response_parts))
+        fn_calls = [p.function_call for p in parts if getattr(p, "function_call", None)]
+        if not fn_calls:
+            final_text = "".join(p.text for p in parts if getattr(p, "text", None))
+            yield f"data: {json.dumps({'type': 'text', 'content': final_text})}\n\n"
+            break
+
+        fn_response_parts = []
+        for fc in fn_calls:
+            tool_calls_count += 1
+            args = dict(fc.args or {})
+            if fc.name == "place_order" and pending_confirmation_id and not args.get("confirmation_id"):
+                args["confirmation_id"] = pending_confirmation_id
+
+            yield f"data: {json.dumps({'type': 'tool_call', 'name': fc.name, 'args': args})}\n\n"
+
+            res = await mcp_session.call_tool(fc.name, arguments=args)
+            raw_out = _extract_mcp_text(res)
+            parsed = _safe_json_dict(raw_out)
+            yield f"data: {json.dumps({'type': 'tool_result', 'name': fc.name, 'result': raw_out})}\n\n"
+
+            if fc.name == "preview_order" and parsed.get("confirmation_id") and not parsed.get("error"):
+                preview_done = True
+                pending_confirmation_id = parsed["confirmation_id"]
+                on_confirmation(pending_confirmation_id)
+            elif fc.name == "place_order" and parsed.get("order_id"):
+                pending_confirmation_id = None
+                on_confirmation(None)
+
+            fn_response_parts.append(
+                types.Part.from_function_response(
+                    name=fc.name,
+                    response={"result": raw_out},
+                )
+            )
+        contents.append(types.Content(role="user", parts=fn_response_parts))
+
 async def run_genie_turn(
 mcp_url: str,
 bearer_token: str,

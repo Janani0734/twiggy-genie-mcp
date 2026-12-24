@@ -305,7 +305,12 @@ def plan_meal(
             seen_names.add(key)
             deduped.append(c)
 
-        return deduped[:6]
+            if not deduped:
+               return [{
+                   "no_matches": True,
+                   "message": "No open, diet-safe, allergen-free dishes matched all requested filters (cuisine, budget, ETA, spice). Inform the user clearly and suggest an alternative cuisine or broader filter."
+                }]
+            return deduped[:6]
 
 
 def view_cart() -> dict:

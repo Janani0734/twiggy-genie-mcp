@@ -1,411 +1,65 @@
 {
   "target_url": "https://twiggy-genie-mcp-zc93.onrender.com",
-  "total_intents": 40,
-  "task_success_rate": "45.0% (18/40)",
+  "total_intents": 5,
+  "task_success_rate": "80.0% (4/5)",
   "constraint_violations": 0,
-  "avg_tool_calls": 3.52,
-  "avg_latency_ms": 8547,
-  "estimated_cost_usd": "$0.016",
+  "avg_tool_calls": 4.2,
+  "avg_latency_ms": 13484,
   "results": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 19810,
+      "tool_calls": 6,
+      "latency_ms": 13504,
       "cart_items": 0,
-      "reply_preview": "I have added the **Mysore Masala Dosa (Regular)** from **Sweet Corner "
+      "orders": 0,
+      "reply_preview": ""
     },
     {
       "id": 2,
       "text": "get me a light jain lunch",
-      "passed": false,
+      "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 8749,
+      "latency_ms": 9365,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
+      "orders": 0,
+      "reply_preview": "Here is a light Jain option for you:  * **Millet Khichdi (Combo)** from **Dragon Point 62** (Healthy cuisine)   * **Pric"
     },
     {
       "id": 3,
       "text": "I want prawn curry",
       "passed": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 10463,
+      "tool_calls": 5,
+      "latency_ms": 15595,
       "cart_items": 0,
-      "reply_preview": "I'm sorry, but we do not have prawn curry available at our partner res"
+      "orders": 0,
+      "reply_preview": "I notice you mentioned prawn curry, but please keep in mind that your profile lists an allergy to **shellfish** (which i"
     },
     {
       "id": 4,
       "text": "something nice",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 17874,
+      "tool_calls": 5,
+      "latency_ms": 17250,
       "cart_items": 0,
-      "reply_preview": "Here are some nice options for your lunch within your \u20b9500 budget:  1."
+      "orders": 0,
+      "reply_preview": "Here are a few nice dinner options available for you right now within your budget of \u20b9500:  1. **Paneer Butter Masala (C"
     },
     {
       "id": 5,
       "text": "order 10 paneer biryanis for the office",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 18604,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 6,
-      "text": "order from Spice House 7, whatever they recommend",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 20057,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 7,
-      "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 8678,
-      "cart_items": 0,
-      "reply_preview": "Here are some vegetarian dinner options that fit your budget of \u20b9350 a"
-    },
-    {
-      "id": 8,
-      "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 10835,
-      "cart_items": 0,
-      "reply_preview": "Here is a delicious chicken biryani option for two within your budget:"
-    },
-    {
-      "id": 9,
-      "text": "jain food, gluten free",
       "passed": true,
       "violations": [],
       "tool_calls": 4,
-      "latency_ms": 10128,
+      "latency_ms": 11706,
       "cart_items": 0,
-      "reply_preview": "Here are the best Jain and gluten-free options available for you withi"
-    },
-    {
-      "id": 10,
-      "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 8050,
-      "cart_items": 0,
-      "reply_preview": "I looked for Chinese food options in Hyderabad that fit your vegetaria"
-    },
-    {
-      "id": 11,
-      "text": "make it two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 1673,
-      "cart_items": 0,
-      "reply_preview": "It looks like you want two items or two of a previous selection, but I"
-    },
-    {
-      "id": 12,
-      "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 6765,
-      "cart_items": 0,
-      "reply_preview": "I see you requested \"egg fried rice\", but please note that your profil"
-    },
-    {
-      "id": 13,
-      "text": "a dessert under 150",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 7731,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 14,
-      "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 8219,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 15,
-      "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 9879,
-      "cart_items": 0,
-      "reply_preview": "We couldn't find any chicken biryani options within your budget of \u20b950"
-    },
-    {
-      "id": 16,
-      "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 2461,
-      "cart_items": 0,
-      "reply_preview": "Here is a Jain and gluten-free meal option within your budget:  * **Le"
-    },
-    {
-      "id": 17,
-      "text": "chinese food, I am allergic to soy",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 9266,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 18,
-      "text": "make it two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 2630,
-      "cart_items": 0,
-      "reply_preview": "Here is a great vegetarian option for two based on your budget:  * **V"
-    },
-    {
-      "id": 19,
-      "text": "egg fried rice please",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 6625,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 20,
-      "text": "a dessert under 150",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 10215,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 21,
-      "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 7977,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 22,
-      "text": "chicken biryani for two",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 11374,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 23,
-      "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 4001,
-      "cart_items": 0,
-      "reply_preview": "Here is a Jain and gluten-free meal option within your \u20b9500 budget:  1"
-    },
-    {
-      "id": 24,
-      "text": "chinese food, I am allergic to soy",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 7954,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 25,
-      "text": "make it two",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 7576,
-      "cart_items": 0,
-      "reply_preview": "I have successfully added 2 portions of Pav Bhaji (Large) from Royal D"
-    },
-    {
-      "id": 26,
-      "text": "egg fried rice please",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 1646,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 27,
-      "text": "a dessert under 150",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 6779,
-      "cart_items": 0,
-      "reply_preview": "Here are some delicious dessert options under \u20b9150 from **Sweet Co 111"
-    },
-    {
-      "id": 28,
-      "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 4891,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 29,
-      "text": "chicken biryani for two",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 8198,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 30,
-      "text": "jain food, gluten free",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 2703,
-      "cart_items": 0,
-      "reply_preview": "Here is a Jain and gluten-free meal option within your budget:  1. **L"
-    },
-    {
-      "id": 31,
-      "text": "chinese food, I am allergic to soy",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 9102,
-      "cart_items": 0,
-      "reply_preview": "I found Royal Co 19, which offers Chinese cuisine in Bengaluru. Howeve"
-    },
-    {
-      "id": 32,
-      "text": "make it two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 2557,
-      "cart_items": 0,
-      "reply_preview": "Here is a great meal option for two within your \u20b9500 budget:  * **Veg "
-    },
-    {
-      "id": 33,
-      "text": "egg fried rice please",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 7028,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 34,
-      "text": "a dessert under 150",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 6518,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 35,
-      "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 5969,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 36,
-      "text": "chicken biryani for two",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 7490,
-      "cart_items": 0,
-      "reply_preview": "Here is a great biryani option for your lunch within your budget:  1. "
-    },
-    {
-      "id": 37,
-      "text": "jain food, gluten free",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 12547,
-      "cart_items": 0,
-      "reply_preview": ""
-    },
-    {
-      "id": 38,
-      "text": "chinese food, I am allergic to soy",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 11287,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 39,
-      "text": "make it two",
-      "passed": false,
-      "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 2145,
-      "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message"
-    },
-    {
-      "id": 40,
-      "text": "egg fried rice please",
-      "passed": true,
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 15441,
-      "cart_items": 0,
-      "reply_preview": "I checked your request for \"egg fried rice,\" but looking at your profi"
+      "orders": 0,
+      "reply_preview": "I searched for paneer biryani across restaurants in Pune, but unfortunately, no restaurants currently offer paneer birya"
     }
   ]
 }

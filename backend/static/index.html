@@ -216,6 +216,7 @@
           c.scrollTop = c.scrollHeight;
         }
       }
+        if (!assistantReply) tx.textContent = "Request completed — please check the tool trace above or try a broader filter.";
         if (prev) {
         const card = document.createElement("div");
         card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2.5";

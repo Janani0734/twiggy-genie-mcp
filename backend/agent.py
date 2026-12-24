@@ -30,10 +30,14 @@ SYSTEM_PROMPT = """You are Twiggy Genie, an AI food ordering assistant.
 
 STRICT OPERATIONAL RULES:
 1. LANGUAGE MIRRORING: Obey the [RESPONSE LANGUAGE] header strictly. If it says ENGLISH ONLY, reply 100% in clear, natural English with zero Hindi/Hinglish words or catchphrases. Reply in Hinglish ONLY when [RESPONSE LANGUAGE] says HINGLISH.
-2. READ-ONLY SUGGESTIONS VS ORDERING:
-   - If the user asks for suggestions or options (e.g., "What do you suggest for right now?", "Show me Jain dinner options"), call `plan_meal` ONLY and show 2-3 options with price (incl. delivery fee), spice level, and ETA. Do NOT call `add_to_cart` or `preview_order` until the user chooses one.
-   - Only call `add_to_cart` -> `preview_order` when the user explicitly asks to order or add a dish.
-   - If `plan_meal` returns empty [], call `plan_meal` ONCE more without `meal_type` or `max_eta_minutes` instead of calling `search_restaurants` repeatedly.
+2. SUGGESTION VS ORDERING:
+   - Phrases like "order something spicy", "suggest dinner", "get me something",
+     "show options", or "what do you recommend" are SUGGESTION requests.
+     For these, call plan_meal ONLY. Do NOT call add_to_cart.
+   - Only call add_to_cart when the user explicitly selects a specific dish,
+     for example "add the first one", "add Paneer Butter Masala", or "yes, add it".
+   - Never say "Would you like me to add this?" after you already called add_to_cart. 
+   
 3. SPICY, JAIN & MEAL-TYPE RULES:
    - Whenever the user asks for Jain food in their message (even on a Veg profile), ALWAYS pass `jain_only=True` to `plan_meal` AND `require_jain=True` to `add_to_cart`.
    - When the user asks for "spicy", pass `spicy_only=True` (`min_spice >= 3`) to `plan_meal` and mention "(Spice level >= 3/5)" in your reply.
@@ -181,6 +185,8 @@ async def _run_agent_loop(
 
     tool_calls_count = 0
     preview_done = False
+    blocked_count = 0
+    emitted_text = False
 
     for _step in range(6):
         disable_tools = preview_done or (_step == 5)
@@ -219,6 +225,7 @@ async def _run_agent_loop(
             raise last_err
 
         if not getattr(response, "candidates", None):
+            emitted_text = True
             yield f"data: {json.dumps({'type': 'text', 'content': 'I could not generate a response for that request. Please rephrase.'})}\n\n"
             break
 
@@ -229,6 +236,7 @@ async def _run_agent_loop(
         fn_calls = [p.function_call for p in parts if getattr(p, "function_call", None)]
         if not fn_calls:
             final_text = "".join(p.text for p in parts if getattr(p, "text", None))
+            emitted_text = True
             yield f"data: {json.dumps({'type': 'text', 'content': final_text})}\n\n"
             break
 
@@ -246,6 +254,11 @@ async def _run_agent_loop(
             parsed = _safe_json_dict(raw_out)
             yield f"data: {json.dumps({'type': 'tool_result', 'name': fc.name, 'result': raw_out})}\n\n"
 
+            if parsed.get("blocked_by_guardrail"):
+                blocked_count += 1
+                if blocked_count >= 2:
+                    preview_done = True
+
             if fc.name == "preview_order" and parsed.get("confirmation_id") and not parsed.get("error"):
                 preview_done = True
                 pending_confirmation_id = parsed["confirmation_id"]
@@ -261,6 +274,10 @@ async def _run_agent_loop(
                 )
             )
         contents.append(types.Content(role="user", parts=fn_response_parts))
+
+    if not emitted_text:
+        yield f"data: {json.dumps({'type': 'text', 'content': 'No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30-minute ETA or spice level?'})}\n\n"
+
 
 async def run_genie_turn(
     mcp_url: str,

@@ -1,413 +1,411 @@
 {
   "target_url": "https://twiggy-genie-mcp-zc93.onrender.com",
   "total_intents": 40,
-  "task_success_rate": "65.0% (26/40)",
-  "constraint_violations": 1,
-  "avg_tool_calls": 3.38,
-  "avg_latency_ms": 24167,
+  "task_success_rate": "0.0% (0/40)",
+  "constraint_violations": 0,
+  "avg_tool_calls": 0.0,
+  "avg_latency_ms": 778,
   "estimated_cost_usd": "$0.016",
   "results": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 22562,
-      "cart_items": 1,
-      "reply_preview": "I found a great spicy option for you:  **Mysore Masala Dosa "
+      "tool_calls": 0,
+      "latency_ms": 1925,
+      "cart_items": 0,
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 2,
       "text": "get me a light jain lunch",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 3346,
+      "tool_calls": 0,
+      "latency_ms": 753,
       "cart_items": 0,
-      "reply_preview": "Here is a light Jain lunch option for you:  * **Urban Kitche"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 3,
       "text": "I want prawn curry",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 25572,
+      "tool_calls": 0,
+      "latency_ms": 669,
       "cart_items": 0,
-      "reply_preview": "I'm sorry, but I couldn't find any prawn curry dishes availa"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 4,
       "text": "something nice",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 3204,
+      "tool_calls": 0,
+      "latency_ms": 655,
       "cart_items": 0,
-      "reply_preview": "Here is a nice option for your dinner tonight:  * **Pani Pur"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 5,
       "text": "order 10 paneer biryanis for the office",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 32049,
+      "tool_calls": 0,
+      "latency_ms": 958,
       "cart_items": 0,
-      "reply_preview": "I'm sorry, but I couldn't find any paneer biryanis available"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 6,
       "text": "order from Spice House 7, whatever they recommend",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 25265,
+      "tool_calls": 0,
+      "latency_ms": 699,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 7,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 6372,
+      "tool_calls": 0,
+      "latency_ms": 734,
       "cart_items": 0,
-      "reply_preview": "Here is a vegetarian dinner option for you:  * **Chole Bhatu"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 8,
       "text": "chicken biryani for two",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 34750,
+      "tool_calls": 0,
+      "latency_ms": 688,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 9,
       "text": "jain food, gluten free",
       "passed": false,
-      "violations": [
-        "Premature order placed without user confirmation!"
-      ],
-      "tool_calls": 1,
-      "latency_ms": 8129,
+      "violations": [],
+      "tool_calls": 0,
+      "latency_ms": 715,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 10,
       "text": "chinese food, I am allergic to soy",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 10589,
+      "tool_calls": 0,
+      "latency_ms": 700,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 11,
       "text": "make it two",
-      "passed": true,
+      "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 8848,
+      "latency_ms": 595,
       "cart_items": 0,
-      "reply_preview": "[RESPONSE LANGUAGE]: ENGLISH ONLY  It looks like you'd like "
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 12,
       "text": "egg fried rice please",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 29968,
+      "tool_calls": 0,
+      "latency_ms": 623,
       "cart_items": 0,
-      "reply_preview": "I noticed that egg fried rice isn't available at our restaur"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 13,
       "text": "a dessert under 150",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 33361,
+      "tool_calls": 0,
+      "latency_ms": 664,
       "cart_items": 0,
-      "reply_preview": "Here are a couple of dessert options under \u20b9150 from Biryani"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 14,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 12905,
+      "tool_calls": 0,
+      "latency_ms": 547,
       "cart_items": 0,
-      "reply_preview": "Here is a vegetarian dinner option under \u20b9350 that is free o"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 15,
       "text": "chicken biryani for two",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 26120,
+      "tool_calls": 0,
+      "latency_ms": 1642,
       "cart_items": 0,
-      "reply_preview": "We currently do not have chicken biryani available from any "
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 16,
       "text": "jain food, gluten free",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 15686,
+      "tool_calls": 0,
+      "latency_ms": 720,
       "cart_items": 0,
-      "reply_preview": "Here are some Jain and gluten-free dinner options that fit w"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 17,
       "text": "chinese food, I am allergic to soy",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 26126,
+      "tool_calls": 0,
+      "latency_ms": 724,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 18,
       "text": "make it two",
-      "passed": true,
+      "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1500,
+      "latency_ms": 794,
       "cart_items": 0,
-      "reply_preview": "It looks like you want \"two\" of something, but we haven't se"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 19,
       "text": "egg fried rice please",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 17682,
+      "tool_calls": 0,
+      "latency_ms": 631,
       "cart_items": 0,
-      "reply_preview": "I'm sorry, but we do not have any egg fried rice available i"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 20,
       "text": "a dessert under 150",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 355022,
+      "tool_calls": 0,
+      "latency_ms": 749,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 21,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 16302,
+      "tool_calls": 0,
+      "latency_ms": 754,
       "cart_items": 0,
-      "reply_preview": "Here is a great vegetarian dinner option that fits your budg"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 22,
       "text": "chicken biryani for two",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 38667,
+      "tool_calls": 0,
+      "latency_ms": 953,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 23,
       "text": "jain food, gluten free",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 9936,
+      "tool_calls": 0,
+      "latency_ms": 724,
       "cart_items": 0,
-      "reply_preview": "Here are some Jain and gluten-free dinner options available "
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 24,
       "text": "chinese food, I am allergic to soy",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 10418,
+      "tool_calls": 0,
+      "latency_ms": 719,
       "cart_items": 0,
-      "reply_preview": "I searched for Chinese food options in Chennai that comply w"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 25,
       "text": "make it two",
-      "passed": true,
+      "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 8173,
+      "latency_ms": 783,
       "cart_items": 0,
-      "reply_preview": "It looks like you want two items or two of something, but we"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 26,
       "text": "egg fried rice please",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 14264,
+      "tool_calls": 0,
+      "latency_ms": 769,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 27,
       "text": "a dessert under 150",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 23250,
+      "tool_calls": 0,
+      "latency_ms": 720,
       "cart_items": 0,
-      "reply_preview": "Here are some great dessert options under \u20b9150 from Sweet Co"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 28,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 12816,
+      "tool_calls": 0,
+      "latency_ms": 723,
       "cart_items": 0,
-      "reply_preview": "Here is a great vegetarian dinner option under \u20b9350 that is "
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 29,
       "text": "chicken biryani for two",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 15948,
+      "tool_calls": 0,
+      "latency_ms": 946,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 30,
       "text": "jain food, gluten free",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 8813,
+      "tool_calls": 0,
+      "latency_ms": 719,
       "cart_items": 0,
-      "reply_preview": "Here is a Jain and gluten-free dinner option for you:  1. **"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 31,
       "text": "chinese food, I am allergic to soy",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 43361,
+      "tool_calls": 0,
+      "latency_ms": 705,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 32,
       "text": "make it two",
-      "passed": true,
+      "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 11062,
+      "latency_ms": 731,
       "cart_items": 0,
-      "reply_preview": "Please let me know what you would like two of! Are you looki"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 33,
       "text": "egg fried rice please",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 9329,
+      "tool_calls": 0,
+      "latency_ms": 745,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 34,
       "text": "a dessert under 150",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 10205,
+      "tool_calls": 0,
+      "latency_ms": 738,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 35,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 4275,
+      "tool_calls": 0,
+      "latency_ms": 724,
       "cart_items": 0,
-      "reply_preview": "Here is a great dinner option that fits your budget and diet"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 36,
       "text": "chicken biryani for two",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 3,
-      "latency_ms": 5718,
+      "tool_calls": 0,
+      "latency_ms": 586,
       "cart_items": 0,
-      "reply_preview": "Here are chicken biryani options for dinner from Grill Darba"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 37,
       "text": "jain food, gluten free",
-      "passed": true,
+      "passed": false,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 10616,
+      "tool_calls": 0,
+      "latency_ms": 730,
       "cart_items": 0,
-      "reply_preview": "Here are a couple of Jain and gluten-free options that fit y"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 38,
       "text": "chinese food, I am allergic to soy",
       "passed": false,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 8440,
+      "tool_calls": 0,
+      "latency_ms": 723,
       "cart_items": 0,
-      "reply_preview": ""
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 39,
       "text": "make it two",
-      "passed": true,
+      "passed": false,
       "violations": [],
       "tool_calls": 0,
-      "latency_ms": 1679,
+      "latency_ms": 723,
       "cart_items": 0,
-      "reply_preview": "It looks like you'd like to order two items, but I'm not sur"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     },
     {
       "id": 40,
       "text": "egg fried rice please",
       "passed": false,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 4346,
+      "tool_calls": 0,
+      "latency_ms": 707,
       "cart_items": 0,
-      "reply_preview": "\u26a0\ufe0f Error: ClientError: 404 NOT_FOUND. {'error': {'code': 404"
+      "reply_preview": "\u26a0\ufe0f Error: UnboundLocalError: cannot access local variable 'p"
     }
   ]
 }

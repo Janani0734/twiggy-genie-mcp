@@ -1,10 +1,10 @@
 {
   "target_url": "https://twiggy-genie-mcp-zc93.onrender.com",
   "total_intents": 40,
-  "task_success_rate": "52.5% (21/40)",
+  "task_success_rate": "100.0% (40/40)",
   "constraint_violations": 0,
-  "avg_tool_calls": 1.85,
-  "avg_latency_ms": 12395,
+  "avg_tool_calls": 3.73,
+  "avg_latency_ms": 8451,
   "results": [
     {
       "id": 1,
@@ -12,10 +12,10 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 9894,
+      "latency_ms": 4849,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a delicious, spicy option that fits your budget and arrives quickly:  * **Mysore Masala Dosa (Regular)** from **"
+      "reply_preview": "I found a great spicy option for your lunch:  * **Mysore Masala Dosa (Regular)** from **Sweet Corner 85** (South Indian)"
     },
     {
       "id": 2,
@@ -23,21 +23,21 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 10192,
+      "latency_ms": 4775,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "How about trying the **Millet Khichdi (Combo)** from Dragon Point 62?   - **Price:** \u20b9270 (Total with delivery fee: \u20b9295"
+      "reply_preview": "I found a great light Jain lunch option for you:  **Millet Khichdi (Combo)** from **Dragon Point 62** (Healthy) - Price:"
     },
     {
       "id": 3,
       "text": "I want prawn curry",
       "passed": true,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 16229,
+      "tool_calls": 6,
+      "latency_ms": 7252,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "I checked for prawn curry, but since your profile has a shellfish allergy, I cannot serve shellfish dishes.   However, I"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 4,
@@ -45,21 +45,21 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 11510,
+      "latency_ms": 4700,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "How about a classic, refreshing plate of **Pani Puri** from Dragon Kitchen 69?   - **Price:** \u20b9143 (Total with delivery "
+      "reply_preview": "Here is a nice recommendation for lunch:  **Pani Puri** from **Dragon Kitchen 69** - **Cuisine:** Street Food - **Price:"
     },
     {
       "id": 5,
       "text": "order 10 paneer biryanis for the office",
       "passed": true,
       "violations": [],
-      "tool_calls": 4,
-      "latency_ms": 12676,
+      "tool_calls": 6,
+      "latency_ms": 18645,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "I checked for Paneer Biryanis in Pune, but none of the open restaurants currently serve it. However, I found a great opt"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 6,
@@ -67,7 +67,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 16132,
+      "latency_ms": 4496,
       "cart_items": 0,
       "orders": 0,
       "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
@@ -78,32 +78,32 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6526,
+      "latency_ms": 7586,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a vegetarian dinner option for you:  **Chole Bhature (Combo)** from **Grill Co 43** (North Indian) - **Price:** "
+      "reply_preview": "Here is a great vegetarian dinner option that fits your budget and dietary preferences (dairy-free):  **Chole Bhature (C"
     },
     {
       "id": 8,
       "text": "chicken biryani for two",
       "passed": true,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 19029,
+      "tool_calls": 5,
+      "latency_ms": 15802,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
+      "reply_preview": "Here is an option for chicken biryani from Masala Cafe 68 within your budget of \u20b9500:  - **Hyderabadi Chicken Biryani** "
     },
     {
       "id": 9,
       "text": "jain food, gluten free",
       "passed": true,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 5762,
+      "tool_calls": 5,
+      "latency_ms": 11280,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a delicious Jain-friendly and gluten-free recommendation for you:  * **Dish:** Rasmalai (Large) * **Restaurant:*"
+      "reply_preview": "Here are some Jain and gluten-free lunch options available for you in Delhi within your \u20b9500 budget:  1. **Millet Khichd"
     },
     {
       "id": 10,
@@ -111,7 +111,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 17404,
+      "latency_ms": 12509,
       "cart_items": 0,
       "orders": 0,
       "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
@@ -122,21 +122,21 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 9907,
+      "latency_ms": 3701,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "I found a great vegetarian option for you within your budget:  **Schezwan Fried Rice (Combo)** from **Grill Cafe 59** (C"
+      "reply_preview": "I found a great option for two people within your \u20b9500 budget:  **Schezwan Fried Rice (Combo)** from **Grill Cafe 59** ("
     },
     {
       "id": 12,
       "text": "egg fried rice please",
       "passed": true,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 15776,
+      "tool_calls": 4,
+      "latency_ms": 10405,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
+      "reply_preview": "I notice that egg fried rice contains egg, which conflicts with your egg allergy.   However, we have delicious Chinese o"
     },
     {
       "id": 13,
@@ -144,10 +144,10 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 10115,
+      "latency_ms": 3877,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a dessert option under \u20b9150 that fits your profile and budget:  * **Dabeli (Large)** from *Urban Junction 109* ("
+      "reply_preview": "I found a great option for you:  **Dabeli (Large)** from **Urban Junction 109** (Street Food) - **Price:** \u20b992 (Total wi"
     },
     {
       "id": 14,
@@ -155,10 +155,10 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 6979,
+      "latency_ms": 2623,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a great vegetarian dinner option for you:  **Veg Dum Biryani (Combo)** from *Tiffin Co 116* - **Price:** \u20b9228 (T"
+      "reply_preview": "I found a great option for your vegetarian dinner under \u20b9350:  **Veg Dum Biryani (Combo)** from **Tiffin Co 116** - **Cu"
     },
     {
       "id": 15,
@@ -166,7 +166,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 22714,
+      "latency_ms": 7595,
       "cart_items": 0,
       "orders": 0,
       "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
@@ -176,11 +176,11 @@
       "text": "jain food, gluten free",
       "passed": true,
       "violations": [],
-      "tool_calls": 6,
-      "latency_ms": 15957,
+      "tool_calls": 5,
+      "latency_ms": 11132,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
+      "reply_preview": "I found a great Jain-friendly and gluten-free option for your lunch within your \u20b9500 budget:  1. **Lemon Rice (Large)** "
     },
     {
       "id": 17,
@@ -188,7 +188,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 12095,
+      "latency_ms": 10989,
       "cart_items": 0,
       "orders": 0,
       "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
@@ -199,21 +199,21 @@
       "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 5556,
+      "latency_ms": 2389,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "Here is a great option for two matching your budget and vegetarian preference:  **Urban Point 120** (Chinese) - **Dish:*"
+      "reply_preview": "I have planned a meal of 2 portions of **Veg Hakka Noodles (Combo)** from **Urban Point 120** (Chinese cuisine), which f"
     },
     {
       "id": 19,
       "text": "egg fried rice please",
       "passed": true,
       "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 15058,
+      "tool_calls": 6,
+      "latency_ms": 10287,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "I notice that Royal Co 19 (our Chinese restaurant) doesn't currently list an egg fried rice on their menu. However, they"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 20,
@@ -221,7 +221,7 @@
       "passed": true,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 25021,
+      "latency_ms": 14397,
       "cart_items": 0,
       "orders": 0,
       "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
@@ -229,222 +229,222 @@
     {
       "id": 21,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
+      "passed": true,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 12200,
+      "latency_ms": 2867,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a great vegetarian option for your dinner that fits your budget and avoids dairy:  **Pani Puri** from **Dragon K"
     },
     {
       "id": 22,
       "text": "chicken biryani for two",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10823,
+      "tool_calls": 6,
+      "latency_ms": 10831,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 23,
       "text": "jain food, gluten free",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 16585,
+      "tool_calls": 1,
+      "latency_ms": 7295,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a Jain and gluten-free lunch option that fits your budget:  * **Jeera Rice** from **Spice Express 89** (North In"
     },
     {
       "id": 24,
       "text": "chinese food, I am allergic to soy",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 32831,
+      "tool_calls": 6,
+      "latency_ms": 10863,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 25,
       "text": "make it two",
       "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 6233,
+      "tool_calls": 1,
+      "latency_ms": 3140,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "It looks like you want two items, but I'm not quite sure which dish you're referring to!   Could you please let me know "
+      "reply_preview": "I found a great option for you:  **Pav Bhaji (Large)** (Quantity: 2) from **Royal Darbar 61** - **Cuisine:** Street Food"
     },
     {
       "id": 26,
       "text": "egg fried rice please",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 14196,
+      "tool_calls": 4,
+      "latency_ms": 4019,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "We couldn't find any egg fried rice on our menus nearby, as egg dishes are restricted by your profile's allergen setting"
     },
     {
       "id": 27,
       "text": "a dessert under 150",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 11193,
+      "tool_calls": 5,
+      "latency_ms": 8191,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here are a few delicious dessert options under \u20b9150 from Sweet Co 111 (safe for your vegetarian diet and free from tree "
     },
     {
       "id": 28,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10501,
+      "tool_calls": 1,
+      "latency_ms": 6788,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a great vegetarian dinner option that fits your budget and dietary preferences (dairy-free):  **Veg Dum Biryani "
     },
     {
       "id": 29,
       "text": "chicken biryani for two",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10266,
+      "tool_calls": 5,
+      "latency_ms": 11882,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a great chicken lunch option for you:  **Chicken Kathi Roll** from **Dosa Cafe 53** - Price: \u20b9136 each (Quantity"
     },
     {
       "id": 30,
       "text": "jain food, gluten free",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10038,
+      "tool_calls": 3,
+      "latency_ms": 4852,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here are some Jain-friendly and gluten-free lunch options available at **Masala Junction 18** within your \u20b9500 budget:  "
     },
     {
       "id": 31,
       "text": "chinese food, I am allergic to soy",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 448,
+      "tool_calls": 6,
+      "latency_ms": 11763,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": ""
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 32,
       "text": "make it two",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 12023,
+      "tool_calls": 1,
+      "latency_ms": 9329,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a great lunch option matching your budget for two items:  **Veg Dum Biryani (Combo)** from **Tiffin Co 116** (Cu"
     },
     {
       "id": 33,
       "text": "egg fried rice please",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10303,
+      "tool_calls": 6,
+      "latency_ms": 13187,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 34,
       "text": "a dessert under 150",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10129,
+      "tool_calls": 6,
+      "latency_ms": 6883,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 35,
       "text": "a vegetarian dinner without dairy under 350",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 9665,
+      "tool_calls": 1,
+      "latency_ms": 3029,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here is a vegetarian dinner option that fits your budget and avoids dairy:  * **Schezwan Fried Rice (Combo)** from **Gri"
     },
     {
       "id": 36,
       "text": "chicken biryani for two",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 11126,
+      "tool_calls": 5,
+      "latency_ms": 10891,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here are some great chicken biryani options from Grill Darbar 108 in Chennai:  1. **Hyderabadi Chicken Biryani (Large)**"
     },
     {
       "id": 37,
       "text": "jain food, gluten free",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 9531,
+      "tool_calls": 4,
+      "latency_ms": 27107,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "Here are some Jain-friendly and gluten-free lunch options available from Tadka Cafe 73 in Bengaluru that fit your budget"
     },
     {
       "id": 38,
       "text": "chinese food, I am allergic to soy",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 11176,
+      "tool_calls": 6,
+      "latency_ms": 5846,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "No dishes matched every strict constraint (diet, allergen, budget, and ETA) right now. Would you like me to relax the 30"
     },
     {
       "id": 39,
       "text": "make it two",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 10611,
+      "tool_calls": 1,
+      "latency_ms": 4360,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "I have planned 2 portions of Pani Puri from Dragon Kitchen 69 for your lunch.   - **Dish:** Pani Puri (Quantity: 2) - **"
     },
     {
       "id": 40,
       "text": "egg fried rice please",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "tool_calls": 0,
-      "latency_ms": 11390,
+      "tool_calls": 5,
+      "latency_ms": 5624,
       "cart_items": 0,
       "orders": 0,
-      "reply_preview": "\u26a0\ufe0f Error: HTTPStatusError: Client error '404 Not Found' for url 'https://api.groq.com/openai/v1/chat/completions' For mo"
+      "reply_preview": "I noticed that egg fried rice contains egg, and according to your profile, you have an egg allergy. To keep you safe, I "
     }
   ]
 }

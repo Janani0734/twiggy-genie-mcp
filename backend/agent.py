@@ -139,38 +139,32 @@ async def _run_groq_loop(
                 payload["tools"] = openai_tools
                 payload["tool_choice"] = "auto"
 
-            r = None
-            for attempt in range(4):
-                r = await http_cli.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {groq_key}",
-                        "Content-Type": "application/json",
-                    },
-                    json=payload,
-                )
+            r = await http_cli.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
 
-                if r.status_code == 429:
-                    retry_after = r.headers.get("retry-after")
-                    try:
-                        wait = float(retry_after) if retry_after else float(2 ** attempt)
-                    except (TypeError, ValueError):
-                        wait = float(2 ** attempt)
-                    await asyncio.sleep(min(wait, 20.0))
-                    continue
-
-                if r.status_code >= 500 and attempt < 3:
-                    await asyncio.sleep(float(2 ** attempt))
-                    continue
-
-                break
-
-            if r is None or r.status_code == 429:
+            if r.status_code == 429:
                 yield (
                     "data: "
                     + json.dumps({
                         "type": "error",
-                        "content": "Groq is rate-limited right now. Please retry in about 60 seconds.",
+                        "content": "Groq quota reached. Gemini will handle the next request.",
+                    })
+                    + "\n\n"
+                )
+                return
+
+            if r.status_code >= 400:
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "error",
+                        "content": f"Groq request failed ({r.status_code}). Please try again.",
                     })
                     + "\n\n"
                 )

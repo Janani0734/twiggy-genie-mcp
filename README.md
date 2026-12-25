@@ -1,7 +1,7 @@
 # Twiggy Genie — Zero-Trust Remote MCP Commerce & Agent Platform
 
 **Live Application:** https://twiggy-genie-mcp-zc93.onrender.com/ 
-**Remote MCP Endpoint:** `https://twiggy-genie-mcp-zc93.onrender.com/` (Streamable HTTP)
+**Remote MCP Endpoint:** `https://twiggy-genie-mcp-zc93.onrender.com/mcp` (Streamable HTTP)
 
 Twiggy Genie is a full-stack AI food-ordering platform built on the **Model Context Protocol (MCP)**. It exposes **12 typed commerce tools** over a stateful Remote MCP server with per-user Bearer authentication, deterministic dietary/allergen guardrails, **HMAC-SHA256 signed order mandates**, a **taint-tracking prompt-injection firewall**, and real-time **Server-Sent Events (SSE)** streaming.
 

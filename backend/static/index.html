@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -101,7 +101,7 @@
 
 <section id="authCard" class="hero-wrap">
   <div class="hero-left">
-Loading live kitchen catalog...
+    <div id="statsBar" class="stats-bar">Loading live kitchen catalog...</div>
 Chat once. Safe food ordering in seconds.
 Tell Twiggy Genie your craving in English or Hinglish. Your diet, allergens, budget, and delivery ETA are verified automatically before every checkout.
 Create Account
@@ -139,6 +139,7 @@ Sesame
 
 Continue to Genie →
 
+
 LIVE AI CONCIERGE PREVIEW
 ● 0% Constraint Violations
 
@@ -158,6 +159,7 @@ Sweet Corner · 4.7 ★ · Arrives in 24 min
 You: "Order something spicy under ₹300 in 30 mins"
 Genie: Verified diet, allergen & budget. Ready for your 1-click confirmation.
 
+
 💬 Genie AI Chat
 🍽️ Safe Live Menu
 👋 Hi! I'm Twiggy Genie. Ask me for meal ideas, check dietary filters, or order directly in English or Hinglish.
@@ -171,9 +173,11 @@ Genie: Verified diet, allergen & budget. Ready for your 1-click confirmation.
 🎤
 
 Send
+
 Safe Menu Matched to Your Profile
 Filtered automatically by city, diet, allergens & budget
 ↻ Refresh Menu
+
 
 
 🛒 Live Cart
@@ -182,6 +186,7 @@ Your cart is empty.
 
 🛵 Live Order Tracker ● SSE Live
 No orders placed yet.
+
 
 Edit Dietary & Delivery Profile
 
@@ -201,6 +206,7 @@ Sesame
 
 Cancel
 Save Changes
+
 
 let mode = "signup";
 let token = localStorage.getItem("tg_token") || "";
@@ -455,6 +461,3 @@ orderSource = new EventSource("/api/orders/stream?token=" + encodeURIComponent(t
 orderSource.onmessage = () => refreshOrders();
 }
 if (token && user) enterApp();
-
-
-

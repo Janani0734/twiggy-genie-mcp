@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel import SQLModel, Session, create_engine, select
+from sqlmodel import Session, select, func
 
 from models import User, Restaurant, Dish, CartItem, Order, CITY_COORDS
 from guardrails import haversine_travel_minutes
@@ -292,5 +293,61 @@ def serve_ui():
     return FileResponse("static/index.html")
 
 
+@app.get("/api/stats")
+def get_catalog_stats():
+    with Session(engine) as session:
+        restaurants = session.exec(select(Restaurant)).all()
+        dishes_count = session.exec(select(func.count(Dish.id))).one()
+        cities_count = len({r.city for r in restaurants})
+        return {
+            "restaurants": len(restaurants),
+            "dishes": int(dishes_count),
+            "cities": cities_count,
+        }
 
+@app.get("/api/menu/browse")
+def browse_safe_menu(
+    city: str = "Bengaluru",
+    diet: str = "veg",
+    allergens: str = "",
+    max_budget: int = 500,
+):
+    allergen_set = {a.strip().lower() for a in allergens.split(",") if a.strip()}
+    d_norm = diet.lower().strip()
+    with Session(engine) as session:
+        rests = {r.id: r for r in session.exec(select(Restaurant).where(Restaurant.city == city, Restaurant.is_open == True)).all()}
+        if not rests:
+            return []
+        dishes = session.exec(select(Dish).where(Dish.restaurant_id.in_(list(rests.keys())))).all()
+        safe_items = []
+        for dish in dishes:
+            rest = rests[dish.restaurant_id]
+            if d_norm == "jain" and not dish.jain_friendly:
+                continue
+            if d_norm == "veg" and dish.veg_type != "veg":
+                continue
+            if d_norm == "eggetarian" and dish.veg_type not in ("veg", "egg"):
+                continue
+            dish_allergens = {a.lower().strip() for a in (dish.allergens or [])}
+            if allergen_set & dish_allergens:
+                continue
+            total_with_fee = dish.price + rest.delivery_fee
+            if total_with_fee > max_budget:
+                continue
+            safe_items.append({
+                "dish_id": dish.id,
+                "dish_name": dish.name,
+                "restaurant_name": rest.name,
+                "cuisine": rest.cuisine,
+                "rating": rest.rating,
+                "price": dish.price,
+                "delivery_fee": rest.delivery_fee,
+                "total_with_fee": total_with_fee,
+                "eta_minutes": rest.eta_minutes,
+                "spice_level": dish.spice_level,
+                "jain": bool(dish.jain_friendly),
+                "veg_type": dish.veg_type,
+            })
+        safe_items.sort(key=lambda x: (-x["rating"], x["total_with_fee"]))
+        return safe_items[:24]
 app.mount("/mcp", mcp.streamable_http_app())

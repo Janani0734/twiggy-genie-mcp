@@ -123,7 +123,7 @@ async def _run_groq_loop(
         for step in range(6):
             disable_tools = preview_done or (step == 5)
             payload = {
-                "model": "llama-3.3-70b-versatile",
+                "model": "openai/gpt-oss-120b",
                 "messages": messages,
                 "temperature": 0.2,
             }

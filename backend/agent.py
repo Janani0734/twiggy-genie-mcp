@@ -95,7 +95,9 @@ async def _run_groq_loop(
 ):
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if not groq_key:
-        raise RuntimeError("Gemini rate limit/error and GROQ_API_KEY is not configured.")
+        raise RuntimeError(
+            "Gemini rate limit/error and GROQ_API_KEY is not configured."
+        )
 
     openai_tools = []
     for t in tools_list:
@@ -114,14 +116,20 @@ async def _run_groq_loop(
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     for m in history[-10:]:
         messages.append({"role": m["role"], "content": m["content"]})
-    messages.append({"role": "user", "content": context_header + "\nUser: " + user_message})
+    messages.append({
+        "role": "user",
+        "content": context_header + "\nUser: " + user_message,
+    })
 
     tool_calls_count = 0
     preview_done = False
+    seen_calls: set[tuple[str, str]] = set()
+    MAX_ROUNDS = 5
 
     async with httpx.AsyncClient(timeout=45.0) as http_cli:
-        for step in range(6):
-            disable_tools = preview_done or (step == 5)
+        for step in range(MAX_ROUNDS):
+            disable_tools = preview_done or (step == MAX_ROUNDS - 1)
+
             payload = {
                 "model": "openai/gpt-oss-120b",
                 "messages": messages,
@@ -131,35 +139,135 @@ async def _run_groq_loop(
                 payload["tools"] = openai_tools
                 payload["tool_choice"] = "auto"
 
-            r = await http_cli.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
-                json=payload,
-            )
-            r.raise_for_status()
+            r = None
+            for attempt in range(4):
+                r = await http_cli.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {groq_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
+                )
+
+                if r.status_code == 429:
+                    retry_after = r.headers.get("retry-after")
+                    try:
+                        wait = float(retry_after) if retry_after else float(2 ** attempt)
+                    except (TypeError, ValueError):
+                        wait = float(2 ** attempt)
+                    await asyncio.sleep(min(wait, 20.0))
+                    continue
+
+                if r.status_code >= 500 and attempt < 3:
+                    await asyncio.sleep(float(2 ** attempt))
+                    continue
+
+                break
+
+            if r is None or r.status_code == 429:
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "error",
+                        "content": "Groq is rate-limited right now. Please retry in about 60 seconds.",
+                    })
+                    + "\n\n"
+                )
+                return
+
+            if r.status_code >= 400:
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "error",
+                        "content": f"Groq request failed ({r.status_code}). Please try again.",
+                    })
+                    + "\n\n"
+                )
+                return
+
             msg = r.json()["choices"][0]["message"]
-            messages.append(msg)
+
+            assistant_msg = {
+                "role": "assistant",
+                "content": msg.get("content") or "",
+            }
+            if msg.get("tool_calls"):
+                assistant_msg["tool_calls"] = msg["tool_calls"]
+            messages.append(assistant_msg)
 
             tcalls = msg.get("tool_calls") or []
             if not tcalls:
-                yield f"data: {json.dumps({'type': 'text', 'content': msg.get('content') or ''})}\n\n"
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "text",
+                        "content": msg.get("content") or "",
+                    })
+                    + "\n\n"
+                )
                 break
 
             for tc in tcalls:
                 tool_calls_count += 1
                 fn_name = tc["function"]["name"]
-                args = json.loads(tc["function"].get("arguments") or "{}")
-                if fn_name == "place_order" and pending_confirmation_id and not args.get("confirmation_id"):
+
+                try:
+                    args = json.loads(tc["function"].get("arguments") or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+
+                if (
+                    fn_name == "place_order"
+                    and pending_confirmation_id
+                    and not args.get("confirmation_id")
+                ):
                     args["confirmation_id"] = pending_confirmation_id
 
-                yield f"data: {json.dumps({'type': 'tool_call', 'name': fn_name, 'args': args})}\n\n"
+                sig = (fn_name, json.dumps(args, sort_keys=True, default=str))
+                if sig in seen_calls:
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc["id"],
+                        "content": json.dumps({
+                            "skipped": "duplicate_call",
+                            "note": "This tool was already called with identical arguments.",
+                        }),
+                    })
+                    continue
+
+                seen_calls.add(sig)
+
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "tool_call",
+                        "name": fn_name,
+                        "args": args,
+                    })
+                    + "\n\n"
+                )
 
                 res = await mcp_session.call_tool(fn_name, arguments=args)
                 raw_out = _extract_mcp_text(res)
                 parsed = _safe_json_dict(raw_out)
-                yield f"data: {json.dumps({'type': 'tool_result', 'name': fn_name, 'result': raw_out})}\n\n"
 
-                if fn_name == "preview_order" and parsed.get("confirmation_id") and not parsed.get("error"):
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "tool_result",
+                        "name": fn_name,
+                        "result": raw_out,
+                    })
+                    + "\n\n"
+                )
+
+                if (
+                    fn_name == "preview_order"
+                    and parsed.get("confirmation_id")
+                    and not parsed.get("error")
+                ):
                     preview_done = True
                     pending_confirmation_id = parsed["confirmation_id"]
                     on_confirmation(pending_confirmation_id)
@@ -167,7 +275,11 @@ async def _run_groq_loop(
                     pending_confirmation_id = None
                     on_confirmation(None)
 
-                messages.append({"role": "tool", "tool_call_id": tc["id"], "content": raw_out})
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tc["id"],
+                    "content": raw_out,
+                })
 
 async def _run_agent_loop(
     mcp_session: ClientSession,

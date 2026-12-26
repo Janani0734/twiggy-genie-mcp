@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from sqlmodel import SQLModel, Field, Column, JSON
 
@@ -56,6 +56,15 @@ class CartItem(SQLModel, table=True):
     dish_id: str = Field(foreign_key="dish.id")
     quantity: int = 1
 
+class CartSwitchRequest(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    target_dish_id: str = Field(foreign_key="dish.id")
+    quantity: int
+    original_cart_hash: str
+    used: bool = False
+    expires_at: datetime
+
 class OrderPreview(SQLModel, table=True):
     confirmation_id: str = Field(primary_key=True)
     signature: str = ""
@@ -77,4 +86,4 @@ class Order(SQLModel, table=True):
     delivery_address: str
     eta_minutes: int
     status: str = "PLACED"  # PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED | CANCELLED
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field( default_factory=lambda: datetime.now(timezone.utc))

@@ -6,6 +6,7 @@ import secrets
 import uuid
 from contextlib import asynccontextmanager
 from typing import Optional, List
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Header, Request
@@ -20,10 +21,14 @@ from guardrails import haversine_travel_minutes
 from seed import seed_database
 from agent import run_genie_turn
 from mcp_tools import init_mcp, get_user_from_token
+from mcp_tools import _calc_delivery_fee
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./twiggy.db")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    f"sqlite:///{(Path(__file__).resolve().parent / 'twiggy.db').as_posix()}",
+)
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args)
 mcp = init_mcp(engine)
@@ -265,7 +270,10 @@ async def chat_stream(payload: ChatRequest, request: Request, authorization: str
         summary_parts = list()
         for o in past_orders:
             rest = session.get(Restaurant, o.restaurant_id)
-            dish_names = ", ".join(i["name"] for i in o.items_snapshot)
+            dish_names = ", ".join(
+                str(i.get("name") or i.get("dish_name") or i.get("dish_id") or "Unknown dish")
+                for i in o.items_snapshot
+            )
             summary_parts.append(f"{rest.name if rest else o.restaurant_id}: {dish_names}")
         past_summary = " | ".join(summary_parts)
 
@@ -331,7 +339,8 @@ def browse_safe_menu(
             dish_allergens = {a.lower().strip() for a in (dish.allergens or [])}
             if allergen_set & dish_allergens:
                 continue
-            total_with_fee = dish.price + rest.delivery_fee
+            delivery_fee = _calc_delivery_fee(dish.price)
+            total_with_fee = dish.price + delivery_fee
             if total_with_fee > max_budget:
                 continue
             safe_items.append({
@@ -341,9 +350,9 @@ def browse_safe_menu(
                 "cuisine": rest.cuisine,
                 "rating": rest.rating,
                 "price": dish.price,
-                "delivery_fee": rest.delivery_fee,
+                "delivery_fee": delivery_fee,
                 "total_with_fee": total_with_fee,
-                "eta_minutes": rest.eta_minutes,
+                "prep_minutes": dish.prep_minutes,
                 "spice_level": dish.spice_level,
                 "jain": bool(dish.jain_friendly),
                 "veg_type": dish.veg_type,

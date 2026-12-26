@@ -212,11 +212,33 @@
           } else if (ev.type === "tool_result") {
             const pre = tb.lastElementChild && tb.lastElementChild.querySelector("pre"); if (pre) pre.textContent += "Result: " + ev.result;
             if (ev.name === "preview_order") { try { const p = JSON.parse(ev.result); if (p.confirmation_id) prev = p; } catch (_) {} }
-          } else if (ev.type === "text") { reply = ev.content; tx.textContent = reply; }
+          } else if (ev.type === "text") {
+              reply = ev.content;
+              tx.replaceChildren();
+
+              const lines = reply.split("\n");
+
+              for (const line of lines) {
+                const paragraph = document.createElement("div");
+                const parts = line.split(/(\*\*[^*]+\*\*)/g);
+
+                for (const part of parts) {
+                  if (part.startsWith("**") && part.endsWith("**")) {
+                   const strong = document.createElement("strong");
+                   strong.textContent = part.slice(2, -2);
+                   paragraph.appendChild(strong);
+                  } else {
+                    paragraph.appendChild(document.createTextNode(part));
+                  }
+                }
+
+                tx.appendChild(paragraph);
+              }
+            }
           c.scrollTop = c.scrollHeight;
         }
       }
-        if (!assistantReply) tx.textContent = "Request completed — please check the tool trace above or try a broader filter.";
+        if (!reply) tx.textContent = "Request completed — please check the tool trace above or try a broader filter.";
         if (prev) {
         const card = document.createElement("div");
         card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2.5";

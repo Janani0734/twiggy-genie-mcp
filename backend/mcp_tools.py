@@ -6,7 +6,10 @@ from fastapi import Request
 from sqlmodel import Session, select
 from mcp.server.fastmcp import FastMCP
 
-from models import User, Restaurant, Dish, CartItem, OrderPreview, Order
+from models import (
+    User, Restaurant, Dish, CartItem,
+    CartSwitchRequest, OrderPreview, Order,
+)
 from guardrails import (
     scan_and_quarantine_taint,
     haversine_travel_minutes,
@@ -188,7 +191,6 @@ def as_utc(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-@mcp.tool()
 def plan_meal(
     max_budget: Optional[int] = None,
     max_eta_minutes: Optional[int] = None,
@@ -312,7 +314,7 @@ def plan_meal(
                 }]
             return deduped[:6]
 
-
+@mcp.tool()
 def view_cart() -> dict:
     """Return the current user's cart with totals and ETA."""
     user = _extract_mcp_user()
@@ -386,7 +388,6 @@ def view_cart() -> dict:
         }
 
 
-@mcp.tool()
 def clear_cart() -> dict:
     """Clear all items from the user's cart after the user explicitly confirms switching restaurants."""
     user = _extract_mcp_user()
@@ -467,11 +468,12 @@ def add_to_cart(
             session.add(item)
         else:
             session.add(
-                CartItem(
-                    user_id=user.id,
-                    dish_id=dish.id,
-                    quantity=quantity,
-                )
+               CartItem(
+                user_id=user.id,
+                restaurant_id=rest.id,
+                dish_id=dish.id,
+                quantity=quantity,
+               )
             )
 
         session.commit()

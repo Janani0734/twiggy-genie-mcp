@@ -202,6 +202,23 @@ STRICT OPERATIONAL RULES:
 - For vegetarian requests, recommend only dishes verified as vegetarian by tool data.
 - Respect restaurant opening status, user allergies, dietary restrictions, budget including delivery, and total ETA.
 - If a user requests a specific dish, prioritize that request over general meal preferences.
+
+12. RESTAURANT SEARCH RULES:
+- For vegetarian dinner requests, call search_restaurants with:
+  city=<requested city>, max_total_budget=<requested budget>,
+  query="vegetarian dinner", only_open=true.
+- Do not use query="main", query="main course", or
+  query="dinner main". These are not dish-name keywords.
+- Do not force cuisine="Indian" unless the user specifically
+  requests Indian cuisine.
+- Inspect all matching restaurants, not just the first one.
+- Select real vegetarian dinner dishes such as khichdi,
+  masala dosa, rice dishes, or suitable curries.
+- Prefer substantial meals over snack foods.
+- Never claim no suitable dishes exist until the returned
+  restaurant and dish candidates have been checked.
+- Use only actual tool-returned dish names, prices, and ETAs.
+
 """
 
 def _mcp_tool_to_gemini_decl(tool) -> types.FunctionDeclaration:

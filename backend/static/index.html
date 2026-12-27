@@ -617,12 +617,27 @@ function enterApp() {
       const tx = document.createElement("div"); tx.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm whitespace-pre-wrap"; tx.textContent = "Thinking...";
       wrap.append(tb, tx); c.appendChild(wrap); c.scrollTop = c.scrollHeight;
       const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ message: msg, history: chatHistory }) });
-      const reader = res.body.getReader(); const dec = new TextDecoder(); let reply = ""; let prev = null;
+      if (!res.ok) throw new Error("Chat HTTP " + res.status);
+      if (!res.body) throw new Error("Chat response has no stream");
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let reply = ""; let prev = null;
+      let sseBuffer = "";
       while (true) {
-        const { done, value } = await reader.read(); if (done) break;
-        for (const line of dec.decode(value).split("\n\n")) {
-          if (!line.startsWith("data: ")) continue;
-          const ev = JSON.parse(line.slice(6));
+        const { done, value } = await reader.read();
+        sseBuffer += done ? dec.decode() : dec.decode(value, { stream: true });
+        sseBuffer = sseBuffer.replace(/\r\n/g, "\n");
+        const events = sseBuffer.split("\n\n");
+        sseBuffer = events.pop();
+        for (const eventBlock of events) {
+          const data = eventBlock.split("\n")
+            .filter(line => line.startsWith("data:"))
+            .map(line => line.slice(5).trimStart())
+            .join("\n");
+          if (!data) continue;
+          let ev;
+          try { ev = JSON.parse(data); }
+          catch (err) { console.error("Invalid SSE event", err); continue; }
           if (ev.type === "tool_call") {
             const d = document.createElement("details"); d.className = "bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-amber-300";
             d.innerHTML = "<summary class='cursor-pointer'>⚡ " + ev.name + "</summary><pre class='mt-1 text-slate-300 overflow-x-auto'>Args: " + JSON.stringify(ev.args) + "\n</pre>"; tb.appendChild(d);
@@ -665,6 +680,7 @@ function enterApp() {
             }
           c.scrollTop = c.scrollHeight;
         }
+        if (done) break;
       }
         if (!reply) tx.textContent = "Request completed — please check the tool trace above or try a broader filter.";
         if (prev) {

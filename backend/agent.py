@@ -23,7 +23,7 @@ def detect_response_language(text: str) -> str:
         return "HINGLISH (User wrote in Hinglish; reply naturally in Hinglish)"
     return "ENGLISH ONLY (User wrote in English; reply strictly in English, zero Hindi/Hinglish words)"
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+GEMINI_MODELS = ["gemini-3.5-flash-lite"]
 _PENDING_CONFIRMATIONS: dict[str, str] = {}
 
 

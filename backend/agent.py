@@ -463,8 +463,18 @@ async def _run_agent_loop(
                     config=config,
                 )
                 break
+            
             except Exception as e:
                 last_err = e
+                error_text = str(e).lower()
+
+                if (
+                  "resource_exhausted" in error_text
+                  or "quota exceeded" in error_text
+                  or "429" in error_text
+                ):
+                 break  # Switch directly to Groq fallback
+
                 await asyncio.sleep(0.5)
 
         if response is None:

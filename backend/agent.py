@@ -337,7 +337,10 @@ async def _run_groq_loop(
                     "data: "
                     + json.dumps({
                         "type": "error",
-                        "content": "Groq quota reached. Gemini will handle the next request.",
+                        "content": (
+    "AI chat is temporarily rate-limited. "
+    "Restaurant browsing, cart, and order tracking remain available."
+),
                     })
                     + "\n\n"
                 )

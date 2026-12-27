@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import Request
 from sqlmodel import Session, select
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from models import (
     User, Restaurant, Dish, CartItem,
@@ -22,7 +23,20 @@ from guardrails import (
 )
 
 
-mcp = FastMCP("Twiggy Genie MCP", stateless_http=True, streamable_http_path="/")
+mcp = FastMCP(
+    "Twiggy Genie MCP",
+    stateless_http=True,
+    streamable_http_path="/",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[
+            "twiggy-genie-mcp-zc93.onrender.com",
+            "twiggy-genie-mcp-zc93.onrender.com:*",
+            "127.0.0.1:*",
+            "localhost:*",
+        ],
+    ),
+)
 
 _engine = None
 

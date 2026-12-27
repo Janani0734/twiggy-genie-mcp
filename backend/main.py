@@ -295,6 +295,8 @@ async def chat_stream(payload: ChatRequest, request: Request, authorization: str
 def health():
     return {"status": "ok"}
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 def serve_ui():

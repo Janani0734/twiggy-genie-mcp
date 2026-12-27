@@ -80,9 +80,39 @@ def search_restaurants(
     user = _extract_mcp_user()
     target_city = (city or user.city).strip().lower()
 
+    # Meal words describe the request, not the restaurant's name or cuisine.
+    # Keep meaningful terms (e.g. "paneer biryani") for actual dish matching.
+    import re
+
+    query_tokens = re.findall(r"[a-z0-9]+", (query or "").lower())
+    vegetarian_requested = any(t in {"veg", "vegetarian", "veggie"} for t in query_tokens)
+    meal_requested = any(t in {"dinner", "lunch"} for t in query_tokens)
+    search_tokens = [
+        t for t in query_tokens
+        if t not in {
+            "veg", "vegetarian", "veggie", "dinner", "lunch", "breakfast",
+            "food", "foods", "meal", "meals", "dish", "dishes",
+            "something", "order", "please", "suggest", "recommend", "me",
+            "for", "a", "an", "the", "under", "within", "rupees", "rs",
+        } and not t.isdigit()
+    ]
+
     with Session(_engine) as session:
         restaurants = session.exec(select(Restaurant)).all()
+        dishes_by_restaurant = {}
+        for dish in session.exec(select(Dish)).all():
+            dishes_by_restaurant.setdefault(dish.restaurant_id, []).append(dish)
+
         results = []
+        needs_dish_filter = (
+            max_total_budget is not None
+            or min_spice is not None
+            or max_total_eta_minutes is not None
+            or jain_only
+            or vegetarian_requested
+            or meal_requested
+            or bool(search_tokens)
+        )
 
         for r in restaurants:
             if r.city.lower() != target_city:
@@ -91,18 +121,56 @@ def search_restaurants(
                 continue
             if cuisine and cuisine.lower() not in r.cuisine.lower():
                 continue
-            if query:
-                q_tokens = [t for t in query.lower().split() if t]
-                haystack = f"{r.name} {r.cuisine}".lower()
-                if not all(tok in haystack for tok in q_tokens):
-                    continue
             if min_rating is not None and r.rating < min_rating:
                 continue
 
             travel_eta = haversine_travel_minutes(user.lat, user.lng, r.lat, r.lng)
-            clean_desc, taint_meta = scan_and_quarantine_taint(r.description)
+            if max_eta_minutes is not None and travel_eta >= max_eta_minutes:
+                continue
 
-            results.append({
+            eligible_dishes = []
+            if needs_dish_filter:
+                for dish in dishes_by_restaurant.get(r.id, []):
+                    diet_ok, _ = check_diet_allowed(user.diet, dish)
+                    allergy_ok, _ = check_allergens_allowed(user.allergens, dish)
+                    if not diet_ok or not allergy_ok:
+                        continue
+                    if vegetarian_requested and str(dish.veg_type).lower() not in (
+                        "veg", "vegetarian", "pure_veg", "pure veg"
+                    ):
+                        continue
+                    if jain_only and not dish.jain_friendly:
+                        continue
+                    if min_spice is not None and dish.spice_level < min_spice:
+                        continue
+                    total_eta = dish.prep_minutes + travel_eta
+                    if max_total_eta_minutes is not None and total_eta > max_total_eta_minutes:
+                        continue
+                    if meal_requested and any(
+                        word in dish.name.lower() for word in SNACK_KEYWORDS
+                    ):
+                        continue
+                    # Match specific food terms against the same eligible dish;
+                    # restaurant name/cuisine may also provide context.
+                    searchable = f"{r.name} {r.cuisine} {dish.name}".lower()
+                    if search_tokens and not all(t in searchable for t in search_tokens):
+                        continue
+                    total_price = dish.price + _calc_delivery_fee(dish.price)
+                    if max_total_budget is not None and total_price > max_total_budget:
+                        continue
+                    eligible_dishes.append({
+                        "dish_id": dish.id,
+                        "dish_name": dish.name,
+                        "unit_price": dish.price,
+                        "delivery_fee": _calc_delivery_fee(dish.price),
+                        "total_with_fee": total_price,
+                        "total_eta_minutes": total_eta,
+                    })
+                if not eligible_dishes:
+                    continue
+
+            clean_desc, taint_meta = scan_and_quarantine_taint(r.description)
+            result = {
                 "id": r.id,
                 "name": r.name,
                 "city": r.city,
@@ -114,46 +182,12 @@ def search_restaurants(
                 "open_hours": r.open_hours,
                 "price_band": r.price_band,
                 "estimated_travel_minutes": travel_eta,
-            })
-
-        # Filter once, after gathering restaurants; never rescan all dishes per restaurant.
-        needs_dish_filter = any(value is not None for value in (
-            max_total_budget, min_spice, max_total_eta_minutes
-        )) or jain_only
-        if needs_dish_filter:
-            dishes_by_restaurant = {}
-            for dish in session.exec(select(Dish)).all():
-                dishes_by_restaurant.setdefault(dish.restaurant_id, []).append(dish)
-
-            eligible_restaurants = []
-            for restaurant in results:
-                matching_count = 0
-                for dish in dishes_by_restaurant.get(restaurant["id"], []):
-                    diet_ok, _ = check_diet_allowed(user.diet, dish)
-                    allergy_ok, _ = check_allergens_allowed(user.allergens, dish)
-                    if not diet_ok or not allergy_ok:
-                        continue
-                    if jain_only and not dish.jain_friendly:
-                        continue
-                    if min_spice is not None and dish.spice_level < min_spice:
-                        continue
-                    total_eta = dish.prep_minutes + restaurant["estimated_travel_minutes"]
-                    if max_total_eta_minutes is not None and total_eta > max_total_eta_minutes:
-                        continue
-                    total_price = dish.price + _calc_delivery_fee(dish.price)
-                    if max_total_budget is not None and total_price > max_total_budget:
-                        continue
-                    matching_count += 1
-                if matching_count:
-                    restaurant["matching_dish_count"] = matching_count
-                    eligible_restaurants.append(restaurant)
-            results = eligible_restaurants
-
-        if max_eta_minutes is not None:
-            results = [
-                x for x in results
-                if x["estimated_travel_minutes"] < max_eta_minutes
-            ]
+            }
+            if needs_dish_filter:
+                eligible_dishes.sort(key=lambda d: (d["total_with_fee"], d["total_eta_minutes"]))
+                result["matching_dish_count"] = len(eligible_dishes)
+                result["matching_dishes"] = eligible_dishes[:3]
+            results.append(result)
 
         results.sort(
             key=lambda x: (

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 from typing import List, Optional
 from sqlmodel import SQLModel, Field, Column, JSON
 
@@ -20,12 +20,12 @@ class User(SQLModel, table=True):
     address: str = "12 MG Road, Bengaluru"
     lat: float = 12.9716
     lng: float = 77.5946
-    diet: str = "veg"  # veg | jain | eggetarian | nonveg
+    diet: str = "veg"
     allergens: List[str] = Field(default_factory=list, sa_column=Column(JSON))
     budget: int = 500
 
 class Restaurant(SQLModel, table=True):
-    id: str = Field(primary_key=True)  # R001..R120
+    id: str = Field(primary_key=True)
     name: str = Field(index=True)
     city: str = Field(index=True)
     cuisine: str = Field(index=True)
@@ -38,10 +38,10 @@ class Restaurant(SQLModel, table=True):
     price_band: int
 
 class Dish(SQLModel, table=True):
-    id: str = Field(primary_key=True)  # D0001..D3000
+    id: str = Field(primary_key=True)
     restaurant_id: str = Field(foreign_key="restaurant.id", index=True)
     name: str = Field(index=True)
-    veg_type: str  # veg | egg | nonveg
+    veg_type: str
     jain_friendly: bool
     spice_level: int
     allergens: List[str] = Field(default_factory=list, sa_column=Column(JSON))
@@ -85,5 +85,7 @@ class Order(SQLModel, table=True):
     total_amount: int
     delivery_address: str
     eta_minutes: int
-    status: str = "PLACED"  # PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED | CANCELLED
-    created_at: datetime = Field( default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "PLACED"
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )

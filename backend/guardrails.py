@@ -5,6 +5,7 @@ import re
 import hashlib
 import json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from models import User, Restaurant, Dish
 
 MANDATE_SECRET = os.getenv("MANDATE_SECRET", "twiggy-genie-hmac-secret-2026").encode("utf-8")
@@ -60,8 +61,42 @@ def check_allergens_allowed(user_allergens: list[str], dish: Dish) -> tuple[bool
         return False, f"Allergen violation: '{dish.name}' contains {', '.join(sorted(conflict))}."
     return True, "OK"
 
-def validate_dish_for_user(user: User, restaurant: Restaurant, dish: Dish) -> None:
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def restaurant_is_open(restaurant: Restaurant, at: datetime | None = None) -> bool:
+    """Respect dataset availability AND the restaurant's daily IST opening hours.
+
+    Supports HH:MM-HH:MM and overnight windows such as 18:00-02:00.
+    Unknown or malformed schedules fail closed rather than permitting orders.
+    """
     if not restaurant.is_open:
+        return False
+    try:
+        start_text, end_text = restaurant.open_hours.strip().split("-", 1)
+        def minutes(value: str) -> int:
+            hh, mm = map(int, value.strip().split(":"))
+            if not (0 <= hh <= 23 and 0 <= mm <= 59):
+                raise ValueError("Invalid clock time")
+            return hh * 60 + mm
+        start, end = minutes(start_text), minutes(end_text)
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+    now = at or datetime.now(IST)
+    if now.tzinfo is None:
+        raise ValueError("at must be timezone-aware")
+    local = now.astimezone(IST)
+    current = local.hour * 60 + local.minute
+    if start == end:
+        return False  # Ambiguous 24-hour schedule: fail closed.
+    if start < end:
+        return start <= current < end
+    return current >= start or current < end
+
+
+def validate_dish_for_user(user: User, restaurant: Restaurant, dish: Dish) -> None:
+    if not restaurant_is_open(restaurant):
         raise ValueError(f"Restaurant '{restaurant.name}' ({restaurant.id}) is currently closed.")
     ok_diet, msg_diet = check_diet_allowed(user.diet, dish)
     if not ok_diet:

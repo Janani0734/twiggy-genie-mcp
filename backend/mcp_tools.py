@@ -57,8 +57,12 @@ def search_restaurants(
     max_eta_minutes: Optional[int] = None,
     min_rating: Optional[float] = None,
     only_open: bool = True,
+    max_total_budget: Optional[int] = None,
+    min_spice: Optional[int] = None,
+    max_total_eta_minutes: Optional[int] = None,
+    jain_only: bool = False,
 ) -> list[dict]:
-    """Search restaurants in the user's city with optional cuisine, name query, ETA, and rating filters."""
+    """Search restaurants in the user's city; jain_only=True requires an eligible dataset-marked Jain dish."""
     user = _extract_mcp_user()
     target_city = (city or user.city).strip().lower()
 
@@ -98,13 +102,52 @@ def search_restaurants(
                 "estimated_travel_minutes": travel_eta,
             })
 
+        # Filter once, after gathering restaurants; never rescan all dishes per restaurant.
+        needs_dish_filter = any(value is not None for value in (
+            max_total_budget, min_spice, max_total_eta_minutes
+        )) or jain_only
+        if needs_dish_filter:
+            dishes_by_restaurant = {}
+            for dish in session.exec(select(Dish)).all():
+                dishes_by_restaurant.setdefault(dish.restaurant_id, []).append(dish)
+
+            eligible_restaurants = []
+            for restaurant in results:
+                matching_count = 0
+                for dish in dishes_by_restaurant.get(restaurant["id"], []):
+                    diet_ok, _ = check_diet_allowed(user.diet, dish)
+                    allergy_ok, _ = check_allergens_allowed(user.allergens, dish)
+                    if not diet_ok or not allergy_ok:
+                        continue
+                    if jain_only and not dish.jain_friendly:
+                        continue
+                    if min_spice is not None and dish.spice_level < min_spice:
+                        continue
+                    total_eta = dish.prep_minutes + restaurant["estimated_travel_minutes"]
+                    if max_total_eta_minutes is not None and total_eta > max_total_eta_minutes:
+                        continue
+                    total_price = dish.price + _calc_delivery_fee(dish.price)
+                    if max_total_budget is not None and total_price > max_total_budget:
+                        continue
+                    matching_count += 1
+                if matching_count:
+                    restaurant["matching_dish_count"] = matching_count
+                    eligible_restaurants.append(restaurant)
+            results = eligible_restaurants
+
         if max_eta_minutes is not None:
             results = [
                 x for x in results
                 if x["estimated_travel_minutes"] < max_eta_minutes
             ]
 
-        results.sort(key=lambda x: (-x["rating"], x["estimated_travel_minutes"]))
+        results.sort(
+            key=lambda x: (
+                -x.get("matching_dish_count", 0),
+                -x["rating"],
+                x["estimated_travel_minutes"],
+            )
+        )
         return results[:15]
 
 
@@ -116,6 +159,7 @@ def get_menu(
     max_spice: Optional[int] = None,
     max_total_eta_minutes: Optional[int] = None,
     respect_profile_constraints: bool = True,
+    jain_only: bool = False,
 ) -> dict:
     """Get dishes for a restaurant with total ETA (prep + travel) and automatic diet/allergen safety filtering."""
     user = _extract_mcp_user()
@@ -140,6 +184,8 @@ def get_menu(
             ok_allergy, _ = check_allergens_allowed(user.allergens, d)
 
             if respect_profile_constraints and (not ok_diet or not ok_allergy):
+                continue
+            if jain_only and not d.jain_friendly:
                 continue
             if max_price is not None and d.price > max_price:
                 continue
@@ -304,15 +350,20 @@ def plan_meal(
             key = (c["restaurant_id"], c["dish_name"].strip().lower())
             if key in seen_names:
                 continue
+
             seen_names.add(key)
             deduped.append(c)
 
-            if not deduped:
-               return [{
-                   "no_matches": True,
-                   "message": "No open, diet-safe, allergen-free dishes matched all requested filters (cuisine, budget, ETA, spice). Inform the user clearly and suggest an alternative cuisine or broader filter."
-                }]
-            return deduped[:6]
+        if not deduped:
+            return [{
+                "no_matches": True,
+                "message": (
+                    "No open, diet-safe, allergen-free dishes matched "
+                    "all requested filters (cuisine, budget, ETA, spice)."
+                ),
+            }]
+
+        return deduped[:6]
 
 @mcp.tool()
 def view_cart() -> dict:

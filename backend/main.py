@@ -111,6 +111,7 @@ class EvalTokenRequest(BaseModel):
     allergens: List[str] = Field(default_factory=list)
     city: str = "Bengaluru"
     budget: int = 500
+    
 
 
 class ChatRequest(BaseModel):
@@ -231,6 +232,54 @@ def rest_cart(authorization: str = Header(default="")):
         return {"restaurant_name": rest.name, "items": detailed, "subtotal": subtotal, "eta_minutes": max_prep + travel}
 
 
+class CartQuantityRequest(BaseModel):
+    quantity: int = Field(ge=0, le=10)
+
+
+@app.delete("/api/cart")
+def clear_cart(authorization: str = Header(default="")):
+    user = _auth_user(authorization)
+    with Session(engine) as session:
+        items = session.exec(select(CartItem).where(CartItem.user_id == user.id)).all()
+        for item in items:
+            session.delete(item)
+        session.commit()
+    return {"success": True, "removed_items": len(items)}
+
+
+@app.delete("/api/cart/items/{dish_id}")
+def remove_cart_item(dish_id: str, authorization: str = Header(default="")):
+    user = _auth_user(authorization)
+    with Session(engine) as session:
+        items = session.exec(select(CartItem).where(CartItem.user_id == user.id, CartItem.dish_id == dish_id)).all()
+        if not items:
+            raise HTTPException(status_code=404, detail="Dish not in your cart")
+        for item in items:
+            session.delete(item)
+        session.commit()
+    return {"success": True}
+
+
+@app.put("/api/cart/items/{dish_id}")
+def update_cart_quantity(dish_id: str, payload: CartQuantityRequest, authorization: str = Header(default="")):
+    user = _auth_user(authorization)
+    with Session(engine) as session:
+        items = session.exec(select(CartItem).where(CartItem.user_id == user.id, CartItem.dish_id == dish_id)).all()
+        if not items:
+            raise HTTPException(status_code=404, detail="Dish not in your cart")
+        if payload.quantity == 0:
+            for item in items:
+                session.delete(item)
+        else:
+            # Keep the existing dish ID and its exact dataset price.
+            for item in items[1:]:
+                session.delete(item)
+            items[0].quantity = payload.quantity
+            session.add(items[0])
+        session.commit()
+    return {"success": True, "quantity": payload.quantity}
+
+
 @app.get("/api/orders")
 def rest_orders(authorization: str = Header(default="")):
     user = _auth_user(authorization)
@@ -261,7 +310,7 @@ async def stream_orders(token: str = ""):
 async def chat_stream(payload: ChatRequest, request: Request, authorization: str = Header(default="")):
     user = _auth_user(authorization)
     clean_token = authorization.replace("Bearer ", "").strip()
-    mcp_url = "http://127.0.0.1" + ":7860/mcp"
+    mcp_url = "http://127.0.0.1:" + os.getenv("PORT", "7860") + "/mcp"
 
     with Session(engine) as session:
         past_orders = session.exec(
@@ -321,6 +370,9 @@ def browse_safe_menu(
     diet: str = "veg",
     allergens: str = "",
     max_budget: int = 500,
+    cuisine: str = "",
+    search: str = "",
+    limit: int = 24,
 ):
     allergen_set = {a.strip().lower() for a in allergens.split(",") if a.strip()}
     d_norm = diet.lower().strip()
@@ -332,6 +384,13 @@ def browse_safe_menu(
         safe_items = []
         for dish in dishes:
             rest = rests[dish.restaurant_id]
+            if cuisine and rest.cuisine.lower() != cuisine.lower():
+                continue
+            if search and not any(
+                search.lower() in value.lower()
+                for value in (dish.name, rest.name, rest.cuisine)
+            ):
+                continue
             if d_norm == "jain" and not dish.jain_friendly:
                 continue
             if d_norm == "veg" and dish.veg_type != "veg":
@@ -358,7 +417,8 @@ def browse_safe_menu(
                 "spice_level": dish.spice_level,
                 "jain": bool(dish.jain_friendly),
                 "veg_type": dish.veg_type,
+                "restaurant_id": rest.id,
             })
         safe_items.sort(key=lambda x: (-x["rating"], x["total_with_fee"]))
-        return safe_items[:24]
+        return safe_items[:max(1, min(limit, 120))]
 app.mount("/mcp", mcp.streamable_http_app())

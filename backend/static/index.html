@@ -715,6 +715,12 @@ const spoken = reply
           } else if (ev.type === "tool_result") {
             const pre = tb.lastElementChild && tb.lastElementChild.querySelector("pre"); if (pre) pre.textContent += "Result: " + ev.result;
             if (ev.name === "preview_order") { try { const p = JSON.parse(ev.result); if (p.confirmation_id) prev = p; } catch (_) {} }
+                    } else if (ev.type === "tool_result") {
+            // Your existing tool-result code remains here.
+          } else if (ev.type === "error") {
+            reply = String(ev.content || "The AI provider returned an error.");
+            tx.textContent = reply;
+            console.error("Genie backend error:", reply);
           } else if (ev.type === "text") {
             reply = String(ev.content || "");
             tx.replaceChildren();
@@ -763,7 +769,11 @@ const spoken = reply
         }
         if (done) break;
       }
-        if (!reply) tx.textContent = "Request completed — please check the tool trace above or try a broader filter.";
+        if (!reply) {
+  tx.textContent =
+    "Genie received no final response from the AI provider. Please retry.";
+  console.error("Chat stream ended without a text or error event.");
+}
         if (prev) {
         const card = document.createElement("div");
         card.className = "bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3.5 text-xs space-y-2.5";

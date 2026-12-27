@@ -617,7 +617,20 @@ function enterApp() {
     function speakGenieReply(reply) {
       if (!voiceOutputEnabled || !("speechSynthesis" in window) || !reply) return;
       window.speechSynthesis.cancel();
-      const spoken = reply.replace(/\*\*/g, "").replace(/[`#]/g, "").trim().slice(0, 1800);
+      
+const spoken = reply
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/(\*\*|__)(.*?)\1/g, "$2")
+  .replace(/(\*|_)(.*?)\1/g, "$2")
+  .replace(/^\s*[-*•]\s+/gm, "")
+  .replace(/^\s*#{1,6}\s+/gm, "")
+  .replace(/[`~]/g, "")
+  .replace(/₹\s*(\d+)/g, "$1 rupees")
+  .replace(/\bETA\b/g, "estimated delivery time")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 1800);
+
       if (!spoken) return;
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "en-IN";

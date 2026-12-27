@@ -637,17 +637,28 @@ function enterApp() {
 
               for (const line of lines) {
                 const paragraph = document.createElement("div");
-                const parts = line.split(/(\*\*[^*]+\*\*)/g);
 
-                for (const part of parts) {
-                  if (part.startsWith("**") && part.endsWith("**")) {
-                   const strong = document.createElement("strong");
-                   strong.textContent = part.slice(2, -2);
-                   paragraph.appendChild(strong);
-                  } else {
-                    paragraph.appendChild(document.createTextNode(part));
-                  }
+                // Render Markdown bold safely, without inserting raw HTML.
+                const boldPattern = /\*\*(.+?)\*\*/g;
+                let lastIndex = 0;
+                let match;
+
+                while ((match = boldPattern.exec(line)) !== null) {
+                  paragraph.appendChild(
+                    document.createTextNode(line.slice(lastIndex, match.index))
+                  );
+
+                  const strong = document.createElement("strong");
+                  strong.textContent = match[1];
+                  strong.style.fontWeight = "700";
+                  paragraph.appendChild(strong);
+
+                  lastIndex = boldPattern.lastIndex;
                 }
+
+                paragraph.appendChild(
+                  document.createTextNode(line.slice(lastIndex))
+                );
 
                 tx.appendChild(paragraph);
               }

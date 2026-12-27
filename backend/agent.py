@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import os
 import json
 import re
@@ -47,6 +47,39 @@ def _button_confirmation_id(message: str) -> Optional[str]:
     """Only the explicit confirmation-button wording triggers deterministic placement."""
     match = re.fullmatch(r"\s*yes,?\s+confirm\s+order\s+(CONF-[A-Za-z0-9_-]+)\s*[.!]?\s*", message, re.I)
     return match.group(1) if match else None
+
+
+async def _set_two_items(mcp_session: ClientSession, on_confirmation):
+    """Set a single cart item's quantity to exactly two, not add two repeatedly."""
+    await mcp_session.initialize()
+    yield f"data: {json.dumps({'type': 'tool_call', 'name': 'view_cart', 'args': {}})}\n\n"
+    result = await mcp_session.call_tool("view_cart", arguments={})
+    raw = _extract_mcp_text(result)
+    cart = _safe_json_dict(raw)
+    yield f"data: {json.dumps({'type': 'tool_result', 'name': 'view_cart', 'result': raw})}\n\n"
+    items = cart.get("items", [])
+    if len(items) != 1:
+        msg = "Please specify which dish to set to quantity two." if items else "Your cart is empty. Add a dish first."
+    else:
+        item = items[0]
+        current = int(item.get("quantity", 0))
+        if current == 2:
+            msg = "Your cart already contains exactly 2 " + item["dish_name"] + "."
+        elif current > 2:
+            msg = "Your cart has more than 2. Please use the cart's minus button to set the quantity to 2."
+        else:
+            args = {"dish_id": item["dish_id"], "quantity": 2 - current}
+            yield f"data: {json.dumps({'type': 'tool_call', 'name': 'add_to_cart', 'args': args})}\n\n"
+            res = await mcp_session.call_tool("add_to_cart", arguments=args)
+            updated_raw = _extract_mcp_text(res)
+            updated = _safe_json_dict(updated_raw)
+            yield f"data: {json.dumps({'type': 'tool_result', 'name': 'add_to_cart', 'result': updated_raw})}\n\n"
+            if updated.get("error") or updated.get("needs_cart_switch_confirmation"):
+                msg = "Quantity update failed: " + str(updated.get("error") or updated.get("message"))
+            else:
+                on_confirmation(None)  # Cart mutation invalidates any pending preview.
+                msg = "Cart updated to exactly 2 " + item["dish_name"] + ". Total: ₹" + str(updated.get("total_amount", "unknown")) + "."
+    yield f"data: {json.dumps({'type': 'text', 'content': msg})}\n\n"
 
 
 async def _place_approved_order(mcp_session: ClientSession, confirmation_id: str, on_confirmation):
@@ -570,7 +603,22 @@ async def run_genie_turn(
             else:
                 _PENDING_CONFIRMATIONS.pop(bearer_token, None)
 
+    # Treat a plain explicit approval as the existing pending confirmation.
+    # Never manufacture an ID or preview again on this turn.
+    normalized_approval = re.sub(r"\s+", " ", user_message.strip().lower()).strip(" .!?")
+    plain_approval = normalized_approval in {
+        "yes, place my order", "yes place my order", "yes, place the order",
+        "yes place the order", "confirm my order", "confirm order",
+        "yes, confirm order", "yes confirm order", "place the order",
+        "proceed with the order", "haan order karo",
+    }
     button_id = _button_confirmation_id(user_message)
+    if plain_approval and pending_confirmation_id:
+        button_id = pending_confirmation_id
+    set_two_requested = bool(re.fullmatch(
+        r"\s*(?:make it two|make it 2|change (?:the )?quantity to 2|set (?:the )?quantity to 2)[.!]?\s*",
+        user_message, re.I,
+    ))
     approved_button_id = bool(
         button_id and pending_confirmation_id and
         button_id.upper() == pending_confirmation_id.upper()
@@ -620,6 +668,10 @@ async def run_genie_turn(
             async with httpx.AsyncClient(headers=headers, timeout=60.0, follow_redirects=True) as http_client:
                 async with _streamable_client(mcp_url, http_client=http_client) as (read_stream, write_stream, _):
                     async with ClientSession(read_stream, write_stream) as mcp_session:
+                        if set_two_requested:
+                            async for chunk in _set_two_items(mcp_session, on_confirmation):
+                                yield chunk
+                            return
                         if approved_button_id:
                             async for chunk in _place_approved_order(mcp_session, pending_confirmation_id, on_confirmation):
                                 yield chunk
@@ -638,6 +690,10 @@ async def run_genie_turn(
         else:
             async with _streamable_client(mcp_url, headers=headers) as (read_stream, write_stream, _):
                 async with ClientSession(read_stream, write_stream) as mcp_session:
+                    if set_two_requested:
+                        async for chunk in _set_two_items(mcp_session, on_confirmation):
+                            yield chunk
+                        return
                     if approved_button_id:
                         async for chunk in _place_approved_order(mcp_session, pending_confirmation_id, on_confirmation):
                             yield chunk

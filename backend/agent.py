@@ -219,6 +219,20 @@ STRICT OPERATIONAL RULES:
   restaurant and dish candidates have been checked.
 - Use only actual tool-returned dish names, prices, and ETAs.
 
+13. SEARCH RESULT RELIABILITY:
+- A later empty search does not invalidate an earlier successful search.
+- Never conclude that no suitable dishes exist solely because
+  a narrower search returned zero results.
+- For vegetarian dinner requests, search using
+  query="vegetarian dinner" and the requested city and budget.
+- Do not use query="main" as a dish-name search term.
+- Do not force cuisine="Indian" unless explicitly requested.
+- Review matching dishes across all returned restaurants.
+- Recommend verified substantial dishes such as khichdi,
+  masala dosa, or rice dishes rather than snacks.
+- Include actual total price and ETA from tool results.
+
+
 """
 
 def _mcp_tool_to_gemini_decl(tool) -> types.FunctionDeclaration:
@@ -362,18 +376,31 @@ async def _run_groq_loop(
             messages.append(assistant_msg)
 
             tcalls = msg.get("tool_calls") or []
-            if not tcalls:
+            
+        if not tcalls:
+              final_text = (msg.get("content") or "").strip()
+
+        if not tcalls:
+            final_text = (msg.get("content") or "").strip()
+
+            if not final_text:
+                final_text = (
+                    "I couldn't generate a reliable final response "
+                    "from the restaurant results. Please try again."
+                )
+
                 yield (
                     "data: "
                     + json.dumps({
                         "type": "text",
-                        "content": msg.get("content") or "",
+                        "content": final_text,
                     })
                     + "\n\n"
                 )
-                break
+                return
 
-            for tc in tcalls:
+
+        for tc in tcalls:
                 tool_calls_count += 1
                 fn_name = tc["function"]["name"]
 
@@ -459,6 +486,18 @@ async def _run_groq_loop(
                     "tool_call_id": tc["id"],
                     "content": raw_out,
                 })
+
+                yield (
+        "data: "
+        + json.dumps({
+            "type": "text",
+            "content": (
+                "I reached the tool-call limit before completing "
+                "your request. Please try a more specific request."
+            ),
+        })
+        + "\n\n"
+    ) 
 
 async def _run_agent_loop(
     mcp_session: ClientSession,

@@ -79,6 +79,14 @@ def search_restaurants(
     """Search restaurants in the user's city; jain_only=True requires an eligible dataset-marked Jain dish."""
     user = _extract_mcp_user()
     target_city = (city or user.city).strip().lower()
+    print(
+        "SEARCH DEBUG:",
+        "user_city=", user.city,
+        "requested_city=", target_city,
+        "user_lat=", user.lat,
+        "user_lng=", user.lng,
+        flush=True,
+    )
 
     # Meal words describe the request, not the restaurant's name or cuisine.
     # Keep meaningful terms (e.g. "paneer biryani") for actual dish matching.

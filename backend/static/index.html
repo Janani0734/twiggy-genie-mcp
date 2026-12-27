@@ -215,7 +215,8 @@
         </div>
       </div>
       <div class="p-4 bg-slate-900 border-t border-slate-800 flex gap-2">
-        <button type="button" onclick="startVoice()" title="Voice Order" class="bg-slate-800 hover:bg-slate-700 px-3 rounded-xl border border-slate-700">🎤</button>
+        <button type="button" onclick="startVoice()" title="Speak your order" class="bg-slate-800 hover:bg-slate-700 px-3 rounded-xl border border-slate-700">🎤</button>
+        <button type="button" id="voice-output-toggle" onclick="toggleVoiceOutput()" title="Turn spoken Genie replies on or off" aria-pressed="false" class="bg-slate-800 hover:bg-slate-700 px-3 rounded-xl border border-slate-700">🔇</button>
         <input id="chat-input" onkeydown="if(event.key==='Enter') sendMessage()" type="text" placeholder="Ask Genie to find dishes, edit cart, or confirm order..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
         <button type="button" onclick="sendMessage()" class="bg-orange-500 hover:bg-orange-600 px-5 py-2.5 rounded-xl font-semibold text-sm">Send</button>
       </div>
@@ -602,10 +603,41 @@ function enterApp() {
 
     function logout() { if (orderStream) orderStream.close(); localStorage.clear(); location.reload(); }
     function quickSend(t) { document.getElementById("chat-input").value = t; sendMessage(); }
+    // Voice output is opt-in. Spoken replies use the same MCP-backed chat result as text.
+    let voiceOutputEnabled = false;
+    function toggleVoiceOutput() {
+      if (!("speechSynthesis" in window)) return alert("Spoken replies are not supported by this browser.");
+      voiceOutputEnabled = !voiceOutputEnabled;
+      const button = document.getElementById("voice-output-toggle");
+      button.textContent = voiceOutputEnabled ? "🔊" : "🔇";
+      button.setAttribute("aria-pressed", String(voiceOutputEnabled));
+      button.title = voiceOutputEnabled ? "Turn spoken replies off" : "Turn spoken replies on";
+      if (!voiceOutputEnabled) window.speechSynthesis.cancel();
+    }
+    function speakGenieReply(reply) {
+      if (!voiceOutputEnabled || !("speechSynthesis" in window) || !reply) return;
+      window.speechSynthesis.cancel();
+      const spoken = reply.replace(/\*\*/g, "").replace(/[`#]/g, "").trim().slice(0, 1800);
+      if (!spoken) return;
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      utterance.lang = "en-IN";
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    }
     function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Voice not supported.");
-      const r = new SR(); r.lang = "en-IN"; r.onresult = (e) => quickSend(e.results[0][0].transcript); r.start();
+      if (!SR) return alert("Speech recognition is not supported by this browser. Try Chrome or Edge.");
+      const r = new SR();
+      r.lang = "en-IN";
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.onresult = (e) => {
+        const transcript = e.results[0][0].transcript.trim();
+        if (transcript) quickSend(transcript);
+      };
+      r.onerror = (e) => alert("Microphone error: " + e.error);
+      try { r.start(); } catch (e) { alert("Could not start microphone: " + e.message); }
     }
 
     async function sendMessage() {
@@ -695,7 +727,9 @@ function enterApp() {
           "</div>";
         wrap.appendChild(card);
       }
-      chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply }); refreshCart();
+      chatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply });
+      speakGenieReply(reply);
+      refreshCart();
     }
 
     async function cartRequest(path, method, body) {

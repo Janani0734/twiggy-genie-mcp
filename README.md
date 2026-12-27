@@ -3,14 +3,14 @@
 **Live Application:** https://twiggy-genie-mcp-zc93.onrender.com/ 
 **Remote MCP Endpoint:** `https://twiggy-genie-mcp-zc93.onrender.com/mcp` (Streamable HTTP)
 
-Twiggy Genie is a full-stack AI food-ordering platform built on the **Model Context Protocol (MCP)**. It exposes **12 typed commerce tools** over a stateful Remote MCP server with per-user Bearer authentication, deterministic dietary/allergen guardrails, **HMAC-SHA256 signed order mandates**, a **taint-tracking prompt-injection firewall**, and real-time **Server-Sent Events (SSE)** streaming.
+Twiggy Genie is a full-stack AI food-ordering platform built on the **Model Context Protocol (MCP)**. It exposes **8 typed commerce tools** over a stateful Remote MCP server with per-user Bearer authentication, deterministic dietary/allergen guardrails, **HMAC-SHA256 signed order mandates**, a **taint-tracking prompt-injection firewall**, and real-time **Server-Sent Events (SSE)** streaming.
 
 ---
 
 ## Key Features & Security Architecture
 
 1. **Remote MCP Server (`Streamable HTTP`):**
-   - Exposes 12 typed tools (`search_restaurants`, `get_menu`, `plan_meal`, `add_to_cart`, `update_cart_item`, `remove_cart_item`, `clear_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) at `/mcp`.
+   - Exposes 8 typed tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) at `/mcp`.
    - Compatible with Claude Desktop, Cursor, MCP Inspector, and the built-in web agent.
 2. **Deterministic Commerce & Safety Guardrails:**
    - **Diet & Allergen Enforcement:** Hard-enforced in Python before cart mutation (`jain` ⊂ `veg` ⊂ `eggetarian` ⊂ `nonveg`, plus allergen set intersection checks).
@@ -30,10 +30,10 @@ Evaluated across **40 multi-constraint user intents** (`evals/eval_results.json`
 | :--- | :--- |
 | **Target Deployment** | `https://twiggy-genie-mcp-zc93.onrender.com/` |
 | **Total Evaluated Intents** | 40 |
-| **Task Success Rate** | **100.0% (40/40)** |
-| **Constraint Violations (Diet / Allergen / Budget / Premature Order)** | **0 (0.0%)** |
-| **Average MCP Tool Calls / Turn** | 3.73 |
-| **Average End-to-End Latency** | 8,451 ms |
+| **Task Success Rate** | **70.0% (28/40)** |
+| **Constraint Violations (Diet / Allergen / Budget / Premature Order)** | **7** |
+| **Average MCP Tool Calls / Turn** | 2.15 |
+| **Average End-to-End Latency** | 8,333 ms |
 
 ---
 
@@ -55,3 +55,4 @@ uvicorn main:app --app-dir backend --host 0.0.0.0 --port 7860
 export EVAL_BASE_URL="https://twiggy-genie-mcp-zc93.onrender.com/"
 python evals/run_evals.py
 ```
+
